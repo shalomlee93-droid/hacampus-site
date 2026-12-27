@@ -1,0 +1,6 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "include": [".astro/types.d.ts", "src/**/*", "api/**/*"],
+  "exclude": ["dist", "legacy"],
+  "compilerOptions": { "strictNullChecks": true, "baseUrl": ".", "paths": { "@/*": ["src/*"] } }
+}

@@ -1,0 +1,84 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHero from '@/components/PageHero.astro';
+import ProgramCard from '@/components/ProgramCard.astro';
+import FaqList from '@/components/FaqList.astro';
+import LeadForm from '@/components/LeadForm.astro';
+import Partners from '@/components/home/Partners.astro';
+import Icon from '@/components/Icon.astro';
+import { localePath, type Lang } from '@/config/site';
+import { getCopy } from '@/content';
+import type { Program } from '@/content/types';
+import { breadcrumbs, course, faqPage } from '@/lib/schema';
+interface Props { lang: Lang; p: Program }
+const { lang, p } = Astro.props;
+const c = getCopy(lang);
+const L = c.programLabels;
+const related = c.programs.filter((x) => x.slug !== p.slug).slice(0, 3);
+const seo = { title: `${p.title} | ${c.nav.programs} – ${c.lang === 'he' ? 'הקמפוס' : 'الكامبوس'}`, description: p.summary.slice(0, 158) };
+const path = `/courses/${p.slug}`;
+---
+<Base lang={lang} seo={seo} path={path} theme="dark" jsonLd={[breadcrumbs(lang, [{ name: c.nav.programs, path: '/courses' }, { name: p.title, path }]), course(lang, p), faqPage(p.faq)]}>
+  <PageHero lang={lang} eyebrow={p.badge} title={p.title} lede={p.summary} crumbs={[{ name: c.nav.programs, path: '/courses' }, { name: p.title, path }]}>
+    <dl class="facts">
+      {p.facts.map((f) => <div class="glass-dark"><dt>{f.label}</dt><dd>{f.value}</dd></div>)}
+    </dl>
+    <div class="cluster" style="margin-top:1.5rem">
+      <a class="btn btn-primary btn-lg" href="#apply" data-magnetic>{c.cta.details}<Icon name="arrow" /></a>
+      <a class="btn btn-outline-light" href={localePath(lang, '/booking')}><Icon name="calendar" />{c.cta.consult}</a>
+    </div>
+  </PageHero>
+  <section class="section">
+    <div class="wrap layout">
+      <div class="body stack" style="--stack:2.5rem">
+        <div class="reveal"><h2><Icon name="users" />{L.forWhom}</h2><ul class="ticks">{p.forWhom.map((x) => <li><Icon name="check" size={18} />{x}</li>)}</ul></div>
+        <div class="reveal"><h2><Icon name="rocket" />{L.objectives}</h2><ul class="ticks">{p.objectives.map((x) => <li><Icon name="check" size={18} />{x}</li>)}</ul></div>
+        <div class="reveal"><h2><Icon name="shield" />{L.admission}</h2><ul class="ticks">{p.admission.map((x) => <li><Icon name="check" size={18} />{x}</li>)}</ul></div>
+        <div class="reveal">
+          <h2><Icon name="book" />{L.curriculum}</h2>
+          <div class="grid grid-2">{p.curriculum.map((blk) => <div class="card"><h3>{blk.title}</h3><ul class="cluster" style="margin-top:.6rem">{blk.items.map((i) => <li class="chip">{i}</li>)}</ul></div>)}</div>
+        </div>
+        <div class="reveal"><h2><Icon name="calendar" />{L.format}</h2><ul class="ticks">{p.format.map((x) => <li><Icon name="check" size={18} />{x}</li>)}</ul></div>
+        <div class="reveal">
+          <h2><Icon name="cap" />{L.partner}</h2>
+          <p class="muted">{p.partnerNote}</p>
+          <div class="pwrap"><Partners lang={lang} compact title=" " /></div>
+        </div>
+        <div class="reveal"><h2><Icon name="briefcase" />{L.afterwards}</h2><ul class="ticks">{p.afterwards.map((x) => <li><Icon name="check" size={18} />{x}</li>)}</ul></div>
+        <div class="reveal"><h2><Icon name="chat" />{L.faq}</h2><FaqList items={p.faq} /></div>
+      </div>
+      <aside class="side">
+        <div class="card apply" id="apply">
+          <span class="eyebrow">{p.badge}</span>
+          <h2 style="font-size:var(--fs-h3);margin:.6rem 0 .3rem">{L.apply}</h2>
+          <p class="muted" style="font-size:var(--fs-sm);margin-bottom:1rem">{L.applyText}</p>
+          <LeadForm lang={lang} source={`Program page: ${p.slug}`} program={p.crmTrack} id={`apply-${p.slug}`} />
+        </div>
+      </aside>
+    </div>
+  </section>
+  <section class="section section-white">
+    <div class="wrap">
+      <h2 class="reveal" style="margin-bottom:1.5rem">{L.related}</h2>
+      <div class="grid grid-3">{related.map((r) => <ProgramCard lang={lang} p={r} />)}</div>
+    </div>
+  </section>
+</Base>
+<style>
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.75rem; margin-top: 1.5rem; max-width: 760px; }
+  .facts div { padding: 0.9rem 1rem; border-radius: var(--r-md); }
+  .facts dt { font-size: var(--fs-xs); color: rgba(255, 255, 255, 0.7); }
+  .facts dd { font-weight: 700; margin-top: 0.2rem; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(300px, 0.75fr); gap: clamp(2rem, 4vw, 4rem); align-items: start; }
+  .body h2 { font-size: var(--fs-h3); display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.9rem; color: var(--teal-deep); }
+  .body h2 svg { color: var(--orange); }
+  .body h3 { font-size: var(--fs-md); }
+  .ticks { display: grid; gap: 0.6rem; }
+  .ticks li { display: flex; gap: 0.6rem; align-items: flex-start; color: var(--ink-70); }
+  .ticks svg { color: var(--teal); flex: none; margin-top: 0.25rem; }
+  .pwrap :global(.partners) { background: transparent; border: 0; padding: 1rem 0 0; }
+  .pwrap :global(.wrap) { width: 100%; }
+  .side { position: sticky; top: 92px; }
+  .apply { padding: clamp(1.25rem, 3vw, 1.75rem); border-top: 4px solid var(--orange); }
+  @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } .side { position: static; } }
+</style>

@@ -1,0 +1,33 @@
+---
+import Base from '@/layouts/Base.astro';
+import type { Lang } from '@/config/site';
+import { getCopy } from '@/content';
+import { faqPage, localBusinesses } from '@/lib/schema';
+import Hero from '@/components/home/Hero.astro';
+import Paths from '@/components/home/Paths.astro';
+import Partners from '@/components/home/Partners.astro';
+import TimeChapter from '@/components/home/TimeChapter.astro';
+import Experience from '@/components/home/Experience.astro';
+import Money from '@/components/home/Money.astro';
+import ProgramsGrid from '@/components/home/ProgramsGrid.astro';
+import Process from '@/components/home/Process.astro';
+import FaqTeaser from '@/components/home/FaqTeaser.astro';
+import ConsultCta from '@/components/home/ConsultCta.astro';
+import UsaCampus from '@/components/home/UsaCampus.astro';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = getCopy(lang);
+---
+<Base lang={lang} seo="home" path="/" theme="dark" jsonLd={[faqPage(c.faq.slice(0, 6)), ...localBusinesses(lang)]} bodyClass="home">
+  <Hero lang={lang} />
+  <Paths lang={lang} />
+  <Partners lang={lang} />
+  <TimeChapter lang={lang} />
+  <Experience lang={lang} />
+  <Money lang={lang} />
+  <ProgramsGrid lang={lang} limit={3} />
+  <Process lang={lang} />
+  <FaqTeaser lang={lang} />
+  <ConsultCta lang={lang} />
+  <UsaCampus lang={lang} />
+</Base>

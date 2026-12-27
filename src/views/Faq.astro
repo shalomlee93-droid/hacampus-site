@@ -1,0 +1,33 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHero from '@/components/PageHero.astro';
+import FaqList from '@/components/FaqList.astro';
+import ConsultCta from '@/components/home/ConsultCta.astro';
+import Icon from '@/components/Icon.astro';
+import { localePath, type Lang } from '@/config/site';
+import { getCopy } from '@/content';
+import { breadcrumbs, faqPage } from '@/lib/schema';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = getCopy(lang);
+const f = c.faqPage;
+---
+<Base lang={lang} seo="faq" path="/faq" theme="dark" jsonLd={[breadcrumbs(lang, [{ name: c.nav.faq, path: '/faq' }]), faqPage(c.faq)]}>
+  <PageHero lang={lang} eyebrow={f.eyebrow} title={f.title} lede={f.lede} crumbs={[{ name: c.nav.faq, path: '/faq' }]} />
+  <section class="section">
+    <div class="wrap-narrow">
+      <FaqList items={c.faq} search={f.search} none={f.none} />
+      <div class="card still reveal">
+        <div><h2 style="font-size:var(--fs-h3)">{f.stillTitle}</h2><p class="muted">{f.stillText}</p></div>
+        <div class="cluster">
+          <button class="btn btn-teal" type="button" data-open-chat>{c.cta.chat}<Icon name="chat" /></button>
+          <a class="btn btn-ghost" href={localePath(lang, '/booking')}><Icon name="calendar" />{c.cta.consult}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <ConsultCta lang={lang} source="FAQ page" />
+</Base>
+<style>
+  .still { margin-top: 2.5rem; display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; flex-wrap: wrap; background: linear-gradient(135deg, var(--teal-mist), #fff); }
+</style>

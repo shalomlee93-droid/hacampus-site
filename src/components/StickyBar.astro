@@ -1,0 +1,15 @@
+---
+import { site, localePath, type Lang } from '@/config/site';
+import { getCopy } from '@/content';
+import { telHref, waHref } from '@/lib/url';
+import Icon from './Icon.astro';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = getCopy(lang);
+---
+<div class="sticky-bar" aria-label={c.cta.consult}>
+  <a class="wa" href={waHref(c.form.whatsappPrefill)} target="_blank" rel="noopener" data-track="whatsapp_click"><Icon name="whatsapp" size={20} />{c.sticky.whatsapp}</a>
+  <a class="tel" href={telHref()} data-track="phone_click"><Icon name="phone" size={18} />{c.sticky.call}</a>
+  <a class="co" href={localePath(lang, '/booking')} data-track="cta_click"><Icon name="calendar" size={18} />{c.cta.consult}</a>
+</div>
+<a class="wa-fab" href={waHref(c.form.whatsappPrefill)} target="_blank" rel="noopener" aria-label={c.cta.whatsapp} data-track="whatsapp_click"><Icon name="whatsapp" /></a>

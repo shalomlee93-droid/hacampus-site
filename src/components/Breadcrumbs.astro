@@ -1,0 +1,24 @@
+---
+import { localePath, type Lang } from '@/config/site';
+import { getCopy } from '@/content';
+import Icon from '@/components/Icon.astro';
+interface Props { lang: Lang; items: { name: string; path: string }[] }
+const { lang, items } = Astro.props;
+const c = getCopy(lang);
+---
+<nav class="crumbs" aria-label="breadcrumb">
+  <ol role="list">
+    <li><a href={localePath(lang, '/')}>{c.nav.home}</a></li>
+    {items.map((it, i) => (
+      <li><Icon name="arrow" size={14} />{i === items.length - 1 ? <span aria-current="page">{it.name}</span> : <a href={localePath(lang, it.path)}>{it.name}</a>}</li>
+    ))}
+  </ol>
+</nav>
+<style>
+  .crumbs ol { display: flex; flex-wrap: wrap; gap: 0.4rem; font-size: var(--fs-xs); color: var(--ink-50); margin-bottom: 1rem; }
+  .crumbs li { display: inline-flex; align-items: center; gap: 0.4rem; }
+  .crumbs a { color: inherit; } .crumbs a:hover { color: var(--amber); }
+  .section-dark .crumbs { color: rgba(255, 255, 255, 0.7); }
+  [dir='rtl'] .crumbs svg { transform: scaleX(-1); }
+  .crumbs span { color: inherit; font-weight: 600; }
+</style>

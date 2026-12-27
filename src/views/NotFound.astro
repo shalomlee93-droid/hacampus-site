@@ -1,0 +1,29 @@
+---
+import Base from '@/layouts/Base.astro';
+import Icon from '@/components/Icon.astro';
+import { localePath, type Lang } from '@/config/site';
+import { getCopy } from '@/content';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = getCopy(lang);
+const other = getCopy(lang === 'he' ? 'ar' : 'he');
+---
+<Base lang={lang} seo="notFound" path="/404" theme="dark" noindex>
+  <section class="section section-dark grain nf">
+    <div class="wrap-narrow text-center stack">
+      <p class="code" aria-hidden="true">404</p>
+      <h1>{c.notFound.title}</h1>
+      <p class="lede" style="margin-inline:auto">{c.notFound.text}</p>
+      <div class="cluster" style="justify-content:center">
+        <a class="btn btn-primary" href={localePath(lang, '/')}><Icon name="home" />{c.cta.backHome}</a>
+        <a class="btn btn-outline-light" href={localePath(lang, '/courses')}>{c.cta.allPrograms}</a>
+        <button class="btn btn-light" type="button" data-open-chat>{c.cta.chat}</button>
+      </div>
+      <p lang={other.lang} dir="rtl" style="margin-top:2rem;color:rgba(255,255,255,.7)">{other.notFound.title} · <a href={localePath(other.lang, '/')} style="color:var(--amber)">{other.cta.backHome}</a></p>
+    </div>
+  </section>
+</Base>
+<style>
+  .nf { min-height: 100svh; display: flex; align-items: center; padding-top: 6rem; }
+  .code { font-size: clamp(5rem, 18vw, 11rem); font-weight: 800; line-height: 0.9; background: linear-gradient(90deg, var(--amber), var(--orange)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+</style>

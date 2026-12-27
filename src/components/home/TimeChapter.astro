@@ -1,0 +1,79 @@
+---
+import { type Lang } from '@/config/site';
+import { getCopy } from '@/content';
+import Icon from '@/components/Icon.astro';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = getCopy(lang).home.time;
+const kindIcon = { free: 'briefcase', frontal: 'cap', zoom: 'video', rest: 'sun' } as const;
+---
+<section class="section section-white" id="time" aria-labelledby="time-title">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">{t.eyebrow}</span>
+      <h2 id="time-title">{t.title}</h2>
+    </div>
+    <div class="grid grid-2 top">
+      <ul class="compare-list reveal" role="list">
+        {t.compare.map((row) => (
+          <li class={row.highlight ? 'hi' : ''}>
+            <span>{row.label}</span>
+            <b>{row.value}</b>
+          </li>
+        ))}
+      </ul>
+      <div class="card schedule reveal">
+        <h3>{t.scheduleTitle}</h3>
+        <p>{t.scheduleText}</p>
+        <ol class="week" role="list">
+          {t.week.map((d) => (
+            <li class={`day ${d.kind}`}>
+              <span class="dname">{d.day}</span>
+              <Icon name={kindIcon[d.kind]} size={20} />
+              <span class="what">{d.what}</span>
+              {d.sub && <small>{d.sub}</small>}
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+    <h3 class="rm-title reveal">{t.roadmapTitle}</h3>
+    <ol class="roadmap reveal" role="list">
+      {t.roadmap.map((s, i) => (
+        <li class={i === t.roadmap.length - 1 ? 'done' : ''}>
+          <span class="num">{s.step}</span>
+          <b>{s.title}</b>
+          <small>{s.sub}</small>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+<style>
+  .top { align-items: start; margin-bottom: clamp(2.5rem, 5vw, 4rem); }
+  .compare-list { display: grid; gap: 0.75rem; }
+  .compare-list li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.1rem 1.25rem; border-radius: var(--r-md); border: 1.5px solid var(--line); background: var(--paper); }
+  .compare-list li.hi { border-color: var(--teal); background: linear-gradient(135deg, var(--teal-mist), #fff); }
+  .compare-list b { font-size: var(--fs-lg); color: var(--teal-deep); white-space: nowrap; }
+  .compare-list li:not(.hi) b { color: var(--ink-50); text-decoration: line-through; text-decoration-color: var(--orange); text-decoration-thickness: 2px; }
+  .schedule p { color: var(--ink-70); margin: 0.5rem 0 1.25rem; }
+  .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.4rem; }
+  .day { display: grid; justify-items: center; gap: 0.3rem; text-align: center; padding: 0.75rem 0.3rem; border-radius: var(--r-sm); font-size: var(--fs-xs); background: var(--paper); color: var(--ink-50); }
+  .day .dname { font-weight: 700; color: var(--ink-70); }
+  .day .what { line-height: 1.2; }
+  .day.frontal { background: var(--teal); color: #fff; } .day.frontal .dname { color: #fff; }
+  .day.zoom { background: var(--orange); color: #fff; } .day.zoom .dname { color: #fff; }
+  .day.rest { background: var(--amber-mist); }
+  .rm-title { text-align: center; margin-bottom: 1.5rem; }
+  .roadmap { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; position: relative; counter-reset: rm; }
+  .roadmap::before { content: ''; position: absolute; top: 26px; inset-inline: 12%; height: 3px; background: linear-gradient(90deg, var(--teal-soft), var(--teal), var(--orange)); border-radius: 3px; }
+  .roadmap li { display: grid; justify-items: center; text-align: center; gap: 0.35rem; position: relative; }
+  .num { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: #fff; border: 3px solid var(--teal); color: var(--teal-deep); font-weight: 800; font-size: var(--fs-lg); box-shadow: 0 0 0 6px #fff; }
+  .done .num { background: var(--orange); border-color: var(--orange); color: #fff; }
+  .roadmap small { color: var(--ink-50); }
+  @media (max-width: 720px) {
+    .week { grid-template-columns: repeat(4, 1fr); }
+    .roadmap { grid-template-columns: repeat(2, 1fr); gap: 1.5rem 1rem; }
+    .roadmap::before { display: none; }
+  }
+</style>

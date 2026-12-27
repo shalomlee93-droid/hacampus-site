@@ -1,0 +1,55 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHero from '@/components/PageHero.astro';
+import LeadForm from '@/components/LeadForm.astro';
+import Icon from '@/components/Icon.astro';
+import { site, localePath, type Lang } from '@/config/site';
+import { getCopy } from '@/content';
+import { breadcrumbs, localBusinesses } from '@/lib/schema';
+import { telHref, mailHref, waHref, mapsHref } from '@/lib/url';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = getCopy(lang);
+const k = c.contact;
+---
+<Base lang={lang} seo="contact" path="/contact" theme="dark" jsonLd={[breadcrumbs(lang, [{ name: c.nav.contact, path: '/contact' }]), ...localBusinesses(lang)]}>
+  <PageHero lang={lang} eyebrow={k.eyebrow} title={k.title} lede={k.lede} crumbs={[{ name: c.nav.contact, path: '/contact' }]} />
+  <section class="section">
+    <div class="wrap layout">
+      <div class="stack" style="--stack:1rem">
+        <a class="card way reveal" href={waHref(c.form.whatsappPrefill)} target="_blank" rel="noopener" data-track="whatsapp_click"><span class="icon-badge" style="background:linear-gradient(145deg,#25d366,#128c7e)"><Icon name="whatsapp" /></span><div><b>{k.whatsappTitle}</b><span dir="ltr">{site.phone.display}</span></div><Icon name="arrow" class="go" /></a>
+        <a class="card way reveal" href={telHref()} data-track="call_click"><span class="icon-badge"><Icon name="phone" /></span><div><b>{k.phoneTitle}</b><span dir="ltr">{site.phone.display}</span></div><Icon name="arrow" class="go" /></a>
+        <a class="card way reveal" href={mailHref()}><span class="icon-badge orange"><Icon name="mail" /></span><div><b>{k.emailTitle}</b><span dir="ltr">{site.email}</span></div><Icon name="arrow" class="go" /></a>
+        <a class="card way reveal" href={localePath(lang, '/booking')}><span class="icon-badge amber"><Icon name="calendar" /></span><div><b>{c.nav.booking}</b><span>{k.hoursText}</span></div><Icon name="arrow" class="go" /></a>
+        <h2 class="reveal" style="font-size:var(--fs-h3);margin-top:1.5rem">{k.branchesTitle}</h2>
+        {site.branches.map((b) => (
+          <div class="card way reveal static"><span class="icon-badge"><Icon name="mapPin" /></span><div><b>{b.name[lang]} – {b.city[lang]}</b><span>{b.address[lang]}</span><a class="dir" href={mapsHref(b.mapQuery)} target="_blank" rel="noopener">{c.cta.directions}<Icon name="external" size={14} /></a></div></div>
+        ))}
+        <div class="card way reveal static"><span class="icon-badge orange"><Icon name="clock" /></span><div><b>{k.hoursTitle}</b><span>{k.hoursText}</span></div></div>
+        <div class="cluster reveal" style="margin-top:.5rem">
+          <span class="muted">{k.socialTitle}</span>
+          <a class="soc" href={site.social.facebook} target="_blank" rel="noopener" aria-label="Facebook"><Icon name="facebook" /></a>
+          <a class="soc" href={site.social.instagram} target="_blank" rel="noopener" aria-label="Instagram"><Icon name="instagram" /></a>
+        </div>
+      </div>
+      <div class="card formcard reveal">
+        <h2 style="font-size:var(--fs-h3);margin-bottom:1rem">{k.formTitle}</h2>
+        <LeadForm lang={lang} source="Contact page" showBranch showMessage id="contact-form" />
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(1.5rem, 4vw, 3rem); align-items: start; }
+  .way { display: flex; align-items: center; gap: 1rem; color: var(--ink); padding: 1rem 1.25rem; }
+  .way:not(.static):hover { border-color: var(--teal-soft); transform: translateX(-4px); }
+  [dir='ltr'] .way:not(.static):hover { transform: translateX(4px); }
+  .way .icon-badge { flex: none; width: 48px; height: 48px; }
+  .way div { display: grid; gap: 0.15rem; flex: 1; } .way b { font-size: var(--fs-md); } .way span { color: var(--ink-70); font-size: var(--fs-sm); }
+  .way .go { color: var(--teal); flex: none; } [dir='rtl'] .way .go { transform: scaleX(-1); }
+  .dir { display: inline-flex; gap: 0.3rem; align-items: center; font-weight: 600; font-size: var(--fs-sm); margin-top: 0.3rem; }
+  .soc { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--teal-mist); color: var(--teal-deep); }
+  .soc:hover { background: var(--teal); color: #fff; }
+  .formcard { padding: clamp(1.25rem, 3vw, 2rem); position: sticky; top: 92px; }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } .formcard { position: static; } }
+</style>

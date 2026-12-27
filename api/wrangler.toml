@@ -1,0 +1,21 @@
+name = "hacampus-api"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# Public, non-secret configuration. Secrets are set with `wrangler secret put <NAME>`:
+#   LEAD_WEBHOOK_SECRET   – the CRM's x-webhook-secret (hacampus-crm: LEAD_WEBHOOK_SECRET, CRON_SECRET also accepted)
+#   ANTHROPIC_API_KEY     – for the AI study advisor (/chat). Without it /chat answers 503 and the site falls back to FAQ search.
+#   TURNSTILE_SECRET      – optional; only if PUBLIC_TURNSTILE_SITE_KEY is set on the site
+#   RESEND_API_KEY        – optional; e-mail copy of each lead to LEAD_NOTIFY_TO
+#   LEAD_FORWARD_URL      – optional; any extra webhook (Zapier/Make/Fireberry) that should also receive the lead JSON
+[vars]
+CRM_LEAD_URL = "https://hacampus-crm.vercel.app/api/webhooks/lead"
+ALLOWED_ORIGINS = "https://www.ha-campus.co.il,https://ha-campus.co.il,http://localhost:4321"
+LEAD_NOTIFY_TO = ""
+LEAD_NOTIFY_FROM = "HA Campus Website <noreply@ha-campus.co.il>"
+CHAT_MODEL = "claude-sonnet-5-6"
+
+# Rate limiting for /chat and /lead (per IP). Create with: wrangler kv namespace create RATE
+# [[kv_namespaces]]
+# binding = "RATE"
+# id = "<kv id>"

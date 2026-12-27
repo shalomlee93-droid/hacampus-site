@@ -1,0 +1,31 @@
+---
+import { type Lang } from '@/config/site';
+import { getCopy } from '@/content';
+import Icon from '@/components/Icon.astro';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const p = getCopy(lang).home.process;
+const icons = ['calendar', 'check', 'cap', 'users'];
+---
+<section class="section section-white" id="process" aria-labelledby="process-title">
+  <div class="wrap">
+    <div class="section-head center reveal"><span class="eyebrow">{p.eyebrow}</span><h2 id="process-title">{p.title}</h2></div>
+    <ol class="steps" role="list">
+      {p.steps.map((s, i) => (
+        <li class="reveal">
+          <span class="n">{i + 1}</span>
+          <span class={`icon-badge ${['', 'orange', '', 'amber'][i]}`}><Icon name={icons[i]} /></span>
+          <h3>{s.title}</h3>
+          <p>{s.text}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+<style>
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 1.25rem; position: relative; }
+  .steps li { position: relative; padding: 1.75rem 1.5rem 1.5rem; border-radius: var(--r-lg); background: var(--paper); border: 1px solid var(--line); display: grid; gap: 0.6rem; align-content: start; }
+  .n { position: absolute; top: -14px; inset-inline-start: 1.25rem; width: 32px; height: 32px; border-radius: 50%; background: var(--teal-deep); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: var(--fs-sm); }
+  .steps h3 { font-size: var(--fs-lg); }
+  .steps p { color: var(--ink-70); font-size: var(--fs-sm); }
+</style>

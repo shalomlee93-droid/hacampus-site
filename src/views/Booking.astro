@@ -1,0 +1,50 @@
+---
+/**
+ * Consultation booking. The booking app the current site links to is kept (site.external.booking) and shown
+ * inside the page; the CRM's own public booking form is available as the alternative embed (crmBookingEmbed).
+ * A lead form below is the fallback when a visitor would rather be called back.
+ */
+import Base from '@/layouts/Base.astro';
+import PageHero from '@/components/PageHero.astro';
+import LeadForm from '@/components/LeadForm.astro';
+import Icon from '@/components/Icon.astro';
+import { site, type Lang } from '@/config/site';
+import { getCopy } from '@/content';
+import { breadcrumbs } from '@/lib/schema';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = getCopy(lang);
+const b = c.booking;
+const embedSrc = site.external.booking;
+---
+<Base lang={lang} seo="booking" path="/booking" theme="dark" jsonLd={[breadcrumbs(lang, [{ name: c.nav.booking, path: '/booking' }])]}>
+  <PageHero lang={lang} eyebrow={b.eyebrow} title={b.title} lede={b.lede} crumbs={[{ name: c.nav.booking, path: '/booking' }]}>
+    <ul class="pts" role="list">{b.points.map((p) => <li><Icon name="check" size={18} />{p}</li>)}</ul>
+  </PageHero>
+  <section class="section">
+    <div class="wrap">
+      <div class="card embed reveal">
+        <div class="ebar">
+          <span class="chip"><Icon name="calendar" size={16} />{c.nav.booking}</span>
+          <a class="btn btn-ghost btn-sm" href={embedSrc} target="_blank" rel="noopener" data-track="booking_external">{b.openExternal}<Icon name="external" size={16} /></a>
+        </div>
+        <iframe src={embedSrc} title={b.title} loading="lazy" allow="payment" referrerpolicy="strict-origin-when-cross-origin" data-booking-frame></iframe>
+      </div>
+      <p class="muted reveal" style="font-size:var(--fs-sm);margin-top:1rem">{b.note}</p>
+    </div>
+  </section>
+  <section class="section section-white">
+    <div class="wrap grid grid-2" style="align-items:center">
+      <div class="stack reveal"><span class="eyebrow">{c.cta.talkAdvisor}</span><h2>{b.fallbackTitle}</h2><p class="muted">{b.fallbackText}</p><p class="muted" style="font-size:var(--fs-sm)">{c.home.consult.hours}</p></div>
+      <div class="card reveal" style="padding:clamp(1.25rem,3vw,2rem)"><LeadForm lang={lang} source="Booking page callback" showBranch id="booking-form" /></div>
+    </div>
+  </section>
+</Base>
+<style>
+  .pts { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.25rem; }
+  .pts li { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.4rem 0.85rem; border-radius: var(--r-pill); background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); font-size: var(--fs-sm); font-weight: 600; }
+  .pts svg { color: var(--amber); }
+  .embed { padding: 0; overflow: hidden; }
+  .ebar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.75rem 1rem; border-bottom: 1px solid var(--line); background: var(--paper); }
+  iframe { display: block; width: 100%; height: min(1100px, 85vh); border: 0; background: #fff; }
+</style>

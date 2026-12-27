@@ -1,0 +1,89 @@
+---
+import '@/styles/global.css';
+import '@/styles/chrome.css';
+import { site, localePath, switchLangPath, localeTag, type Lang } from '@/config/site';
+import { getCopy } from '@/content';
+import { organization, website } from '@/lib/schema';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import StickyBar from '@/components/StickyBar.astro';
+import QuizModal from '@/components/QuizModal.astro';
+import ChatWidget from '@/components/ChatWidget.astro';
+import CookieBanner from '@/components/CookieBanner.astro';
+import ogImage from '@/assets/photo/library-student.webp';
+
+interface Props {
+  lang: Lang;
+  /** key into copy.seo, or explicit title/description */
+  seo: string | { title: string; description: string };
+  /** canonical path without locale prefix, e.g. "/courses/ba-teaching" */
+  path: string;
+  jsonLd?: object[];
+  noindex?: boolean;
+  theme?: 'light' | 'dark';
+  bodyClass?: string;
+}
+const { lang, seo, path, jsonLd = [], noindex = false, theme = 'light', bodyClass = '' } = Astro.props;
+const c = getCopy(lang);
+const meta = typeof seo === 'string' ? c.seo[seo] : seo;
+const canonical = new URL(localePath(lang, path), site.url).toString();
+const alt = {
+  he: new URL(localePath('he', path), site.url).toString(),
+  ar: new URL(localePath('ar', path), site.url).toString(),
+};
+const otherLang: Lang = lang === 'he' ? 'ar' : 'he';
+const switchHref = switchLangPath(localePath(lang, path), otherLang);
+const ld = [organization(lang, c), website(lang, c), ...jsonLd];
+const og = new URL(ogImage.src, site.url).toString();
+---
+<!doctype html>
+<html lang={lang} dir="rtl" class="no-js" data-theme={theme}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{meta.title}</title>
+    <meta name="description" content={meta.description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="he" href={alt.he} />
+    <link rel="alternate" hreflang="ar" href={alt.ar} />
+    <link rel="alternate" hreflang="x-default" href={alt.he} />
+    {noindex && <meta name="robots" content="noindex,nofollow" />}
+    <meta name="theme-color" content="#007070" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name[lang]} />
+    <meta property="og:locale" content={localeTag[lang].replace('-', '_')} />
+    <meta property="og:locale:alternate" content={localeTag[otherLang].replace('-', '_')} />
+    <meta property="og:title" content={meta.title} />
+    <meta property="og:description" content={meta.description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={og} />
+    <meta property="og:image:width" content="1536" />
+    <meta property="og:image:height" content="1024" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={meta.title} />
+    <meta name="twitter:description" content={meta.description} />
+    <meta name="twitter:image" content={og} />
+    <meta name="format-detection" content="telephone=yes" />
+    <script is:inline>document.documentElement.classList.replace('no-js','js');if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('reduced');</script>
+    {ld.map((o) => <script type="application/ld+json" set:html={JSON.stringify(o)} />)}
+  </head>
+  <body class={bodyClass} data-lang={lang} data-api={site.api.base} data-wa={site.phone.digits} data-ga={site.analytics.ga4} data-pixel={site.analytics.metaPixel}>
+    <a class="skip-link" href="#main">{c.nav.skip}</a>
+    <div class="progress" aria-hidden="true"><i></i></div>
+    <Header lang={lang} switchHref={switchHref} currentPath={path} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+    <StickyBar lang={lang} />
+    <QuizModal lang={lang} />
+    <ChatWidget lang={lang} />
+    <CookieBanner lang={lang} />
+    <script src="@/scripts/app.ts"></script>
+  </body>
+</html>

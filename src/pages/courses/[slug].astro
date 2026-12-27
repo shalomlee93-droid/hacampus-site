@@ -1,0 +1,7 @@
+---
+import Course from "@/views/Course.astro";
+import { getCopy } from "@/content";
+export function getStaticPaths() { return getCopy("he").programs.map((p) => ({ params: { slug: p.slug }, props: { p } })); }
+const { p } = Astro.props;
+---
+<Course lang="he" p={p} />

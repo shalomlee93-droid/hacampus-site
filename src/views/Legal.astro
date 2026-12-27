@@ -1,0 +1,23 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHero from '@/components/PageHero.astro';
+import { type Lang } from '@/config/site';
+import { getCopy } from '@/content';
+import { breadcrumbs } from '@/lib/schema';
+interface Props { lang: Lang; kind: 'terms' | 'privacy' | 'accessibility' }
+const { lang, kind } = Astro.props;
+const c = getCopy(lang);
+const l = c.legal;
+const title = kind === 'terms' ? l.termsTitle : kind === 'privacy' ? l.privacyTitle : l.accessibilityTitle;
+const intro = kind === 'terms' ? l.termsIntro : kind === 'privacy' ? l.privacyIntro : undefined;
+const sections: { h: string; p?: string; list?: string[] }[] = kind === 'terms' ? l.terms : kind === 'privacy' ? l.privacy : l.accessibility;
+---
+<Base lang={lang} seo={kind} path={`/${kind}`} theme="dark" jsonLd={[breadcrumbs(lang, [{ name: title, path: `/${kind}` }])]}>
+  <PageHero lang={lang} eyebrow={c.nav.legal} title={title} lede={intro} crumbs={[{ name: title, path: `/${kind}` }]} />
+  <section class="section">
+    <div class="wrap-narrow prose">
+      {sections.map((s) => (<><h2>{s.h}</h2>{s.p && <p>{s.p}</p>}{s.list && <ul>{s.list.map((i) => <li>{i}</li>)}</ul>}</>))}
+      <p class="muted" style="margin-top:2.5rem;font-size:var(--fs-sm)">{l.updated}</p>
+    </div>
+  </section>
+</Base>

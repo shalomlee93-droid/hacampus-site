@@ -1,0 +1,29 @@
+---
+import { localePath, type Lang } from '@/config/site';
+import { getCopy } from '@/content';
+import FaqList from '@/components/FaqList.astro';
+import Icon from '@/components/Icon.astro';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = getCopy(lang);
+---
+<section class="section" id="faq" aria-labelledby="faq-title">
+  <div class="wrap grid grid-2 faqwrap">
+    <div class="stack sticky reveal">
+      <span class="eyebrow">{c.home.faq.eyebrow}</span>
+      <h2 id="faq-title">{c.home.faq.title}</h2>
+      <p class="lede">{c.home.faq.text}</p>
+      <div class="cluster">
+        <button class="btn btn-teal" type="button" data-open-chat>{c.cta.chat}<Icon name="chat" /></button>
+        <a class="btn btn-ghost" href={localePath(lang, '/faq')}>{c.nav.faq}<Icon name="arrow" /></a>
+      </div>
+    </div>
+    <div><FaqList items={c.faq.slice(0, 6)} /></div>
+  </div>
+</section>
+<style>
+  .faqwrap { align-items: start; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); }
+  .sticky { position: sticky; top: 100px; }
+  [dir='rtl'] .btn-ghost svg { transform: scaleX(-1); }
+  @media (max-width: 900px) { .faqwrap { grid-template-columns: 1fr; } .sticky { position: static; } }
+</style>

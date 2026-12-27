@@ -1,0 +1,27 @@
+---
+import type { Faq } from '@/content/types';
+import Icon from '@/components/Icon.astro';
+interface Props { items: Faq[]; search?: string; none?: string; }
+const { items, search, none } = Astro.props;
+---
+{search && (
+  <div class="field faq-search">
+    <label class="visually-hidden" for="faq-q">{search}</label>
+    <div class="box"><Icon name="search" size={20} /><input id="faq-q" type="search" placeholder={search} data-faq-search autocomplete="off" /></div>
+  </div>
+)}
+<div class="acc reveal">
+  {items.map((f, i) => (
+    <details data-faq-item open={i === 0 && !search ? true : undefined}>
+      <summary><span>{f.q}</span><span class="plus"><Icon name="plus" size={18} /></span></summary>
+      <div class="acc-body"><p>{f.a}</p></div>
+    </details>
+  ))}
+</div>
+{none && <p class="form-status" data-faq-none hidden data-state="fallback" style="display:block;margin-top:1rem">{none}</p>}
+<style>
+  .faq-search { margin-bottom: 1.5rem; }
+  .box { position: relative; }
+  .box svg { position: absolute; inset-inline-start: 1rem; top: 50%; transform: translateY(-50%); color: var(--ink-50); pointer-events: none; }
+  .box input { padding-inline-start: 3rem; }
+</style>

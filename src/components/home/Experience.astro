@@ -1,0 +1,47 @@
+---
+import { Image } from 'astro:assets';
+import { type Lang } from '@/config/site';
+import { getCopy } from '@/content';
+import Icon from '@/components/Icon.astro';
+import photo from '@/assets/photo/class-discussion.webp';
+import photo2 from '@/assets/photo/class-project.webp';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const e = getCopy(lang).home.experience;
+---
+<section class="section" id="experience" aria-labelledby="exp-title">
+  <div class="wrap grid grid-2 exp">
+    <div class="photos reveal" data-parallax="0.08">
+      <Image src={photo} alt="" width={640} height={430} widths={[480, 640, 960]} sizes="(max-width: 900px) 92vw, 46vw" class="p1" loading="lazy" />
+      <Image src={photo2} alt="" width={420} height={282} widths={[320, 420, 640]} sizes="(max-width: 900px) 55vw, 24vw" class="p2 tilt" loading="lazy" />
+      <span class="glass badge"><Icon name="users" />{e.title}</span>
+    </div>
+    <div class="stack">
+      <span class="eyebrow reveal">{e.eyebrow}</span>
+      <h2 id="exp-title" class="reveal">{e.title}</h2>
+      <p class="reveal">{e.p1}</p>
+      <p class="reveal">{e.p2}</p>
+      <div class="card sub reveal">
+        <span class="eyebrow">{e.subjectsEyebrow}</span>
+        <h3>{e.subjectsTitle}</h3>
+        <p>{e.subjectsText}</p>
+        <ul class="cluster" role="list">{e.subjects.map((s) => <li class="chip">{s}</li>)}</ul>
+        <h4>{e.specTitle}</h4>
+        <ul class="cluster" role="list">{e.specs.map((s) => <li class="chip chip-amber">{s}</li>)}</ul>
+      </div>
+    </div>
+  </div>
+</section>
+<style>
+  .exp { align-items: center; }
+  .photos { position: relative; padding-bottom: 18%; }
+  .photos img { border-radius: var(--r-lg); display: block; width: 100%; height: auto; }
+  .p2 { position: absolute !important; width: 56% !important; inset-inline-end: -4%; bottom: 0; box-shadow: var(--shadow-2); border: 6px solid var(--paper); }
+  .badge { position: absolute; top: 6%; inset-inline-start: -3%; display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.6rem 1rem; border-radius: var(--r-pill); font-weight: 700; color: var(--teal-deep); box-shadow: var(--shadow-1); }
+  .badge svg { color: var(--orange); }
+  .stack p { color: var(--ink-70); }
+  .sub { margin-top: 1.5rem; }
+  .sub h3 { margin: 0.6rem 0 0.4rem; }
+  .sub h4 { margin: 1.25rem 0 0.5rem; font-size: var(--fs-sm); color: var(--ink-50); font-weight: 600; }
+  .sub p { font-size: var(--fs-sm); margin-bottom: 0.75rem; }
+</style>

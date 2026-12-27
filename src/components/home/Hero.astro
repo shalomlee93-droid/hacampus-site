@@ -1,0 +1,84 @@
+---
+import { Image } from 'astro:assets';
+import { site, localePath, type Lang } from '@/config/site';
+import { getCopy } from '@/content';
+import Icon from '@/components/Icon.astro';
+import hero from '@/assets/photo/student-books.webp';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = getCopy(lang);
+const h = c.home.hero;
+---
+<section class="hero section-dark grain" aria-labelledby="hero-title">
+  <div class="scene" data-scene aria-hidden="true">
+    <div class="orb" style="width:520px;height:520px;background:var(--teal);inset-inline-start:-160px;top:-120px"></div>
+    <div class="orb" style="width:420px;height:420px;background:var(--orange);inset-inline-end:-120px;bottom:-160px;opacity:.35"></div>
+    <div class="spines fallback-spines"><i></i><i></i><i></i></div>
+  </div>
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <span class="eyebrow reveal">{h.eyebrow}</span>
+      <h1 id="hero-title" class="reveal" data-split>{h.title} <span class="accent">{h.titleAccent}</span></h1>
+      <p class="lede reveal">{h.lede}</p>
+      <ul class="bullets reveal" role="list">
+        {h.bullets.map((b) => <li><Icon name="check" size={18} />{b}</li>)}
+      </ul>
+      <div class="cluster reveal">
+        <button class="btn btn-primary btn-lg" type="button" data-open-quiz data-source="Hero CTA" data-magnetic>{c.cta.eligibility}<Icon name="arrow" /></button>
+        <a class="btn btn-outline-light btn-lg" href={localePath(lang, '/booking')} data-magnetic><Icon name="calendar" />{c.cta.consult}</a>
+      </div>
+      <dl class="stats reveal">
+        {site.stats.map((s) => (
+          <div><dt><span data-count={s.value}>0</span>{s.suffix}</dt><dd>{s.label[lang]}</dd></div>
+        ))}
+      </dl>
+    </div>
+    <figure class="hero-visual reveal" data-parallax="0.12">
+      <div class="frame tilt" data-tilt>
+        <Image src={hero} alt={h.imageAlt} width={620} height={770} loading="eager" fetchpriority="high" widths={[420, 620, 928]} sizes="(max-width: 900px) 80vw, 520px" />
+        <video class="hero-video" data-hero-video="/media/hero-student.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+      </div>
+      <figcaption class="glass-dark float-card float-1"><Icon name="clock" /><span><b>{c.home.time.compare[1].value}</b><small>{c.home.time.compare[1].label}</small></span></figcaption>
+      <figcaption class="glass-dark float-card float-2"><Icon name="shield" /><span><b>{h.bullets[0]}</b><small>{c.home.money.saved[1].title}</small></span></figcaption>
+    </figure>
+  </div>
+</section>
+<style>
+  .hero { overflow: hidden; padding-block: clamp(5.5rem, 10vw, 8rem) clamp(3rem, 6vw, 5rem); min-height: calc(100svh - 72px); display: flex; align-items: center; }
+  .scene { position: absolute; inset: 0; z-index: 0; }
+  .scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .fallback-spines { display: none; position: absolute; inset-inline-end: 8%; top: 18%; transform: scale(5) rotate(-12deg); opacity: 0.18; }
+  .scene-fallback .fallback-spines { display: inline-flex; }
+  .hero-grid { position: relative; z-index: 1; display: grid; gap: clamp(2rem, 5vw, 4rem); grid-template-columns: 1.1fr 0.9fr; align-items: center; }
+  .hero-copy { --stack: 1.25rem; display: grid; gap: 1.25rem; }
+  .hero h1 { line-height: 1.05; letter-spacing: -0.01em; max-width: 14ch; }
+  .accent, .accent :global(.w) { background: linear-gradient(90deg, var(--amber), var(--orange)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lede { color: rgba(255, 255, 255, 0.82); }
+  .bullets { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .bullets li { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.4rem 0.85rem; border-radius: var(--r-pill); background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); font-weight: 600; font-size: var(--fs-sm); }
+  .bullets svg { color: var(--amber); }
+  .stats { display: grid; grid-template-columns: repeat(3, auto); gap: 1.5rem 2.5rem; margin-top: 0.5rem; padding-top: 1.5rem; border-top: 1px solid rgba(255, 255, 255, 0.14); width: fit-content; }
+  .stats dt { font-size: clamp(1.75rem, 3vw, 2.5rem); font-weight: 800; color: var(--amber); line-height: 1; font-variant-numeric: tabular-nums; }
+  .stats dd { font-size: var(--fs-sm); color: rgba(255, 255, 255, 0.75); margin-top: 0.25rem; }
+  .hero-visual { position: relative; margin: 0; }
+  .frame { border-radius: var(--r-xl); overflow: hidden; box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.6); aspect-ratio: 4 / 5; }
+  .frame { position: relative; }
+  .frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .hero-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.9s ease; pointer-events: none; }
+  .hero-video.is-playing { opacity: 1; }
+  .float-card { position: absolute; display: flex; align-items: center; gap: 0.75rem; padding: 0.8rem 1rem; border-radius: var(--r-md); box-shadow: var(--shadow-2); }
+  .float-card svg { color: var(--amber); flex: none; }
+  .float-card span { display: grid; line-height: 1.15; }
+  .float-card b { font-size: var(--fs-md); }
+  .float-card small { color: rgba(255, 255, 255, 0.7); font-size: var(--fs-xs); }
+  .float-1 { top: 8%; inset-inline-start: -8%; }
+  .float-2 { bottom: 10%; inset-inline-end: -6%; }
+  @media (max-width: 900px) {
+    .hero { min-height: 0; padding-top: 6rem; }
+    .hero-grid { grid-template-columns: 1fr; }
+    .hero-visual { max-width: 420px; margin-inline: auto; width: 100%; }
+    .float-1 { inset-inline-start: -4%; } .float-2 { inset-inline-end: -4%; }
+    .stats { gap: 1rem 1.5rem; }
+    .hero .btn-lg { width: 100%; }
+  }
+</style>

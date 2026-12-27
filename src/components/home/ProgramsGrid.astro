@@ -1,0 +1,22 @@
+---
+import { localePath, type Lang } from '@/config/site';
+import { getCopy } from '@/content';
+import ProgramCard from '@/components/ProgramCard.astro';
+import Icon from '@/components/Icon.astro';
+interface Props { lang: Lang; limit?: number; showAll?: boolean }
+const { lang, limit, showAll = true } = Astro.props;
+const c = getCopy(lang);
+const list = limit ? c.programs.slice(0, limit) : c.programs;
+---
+<section class="section" id="programs" aria-labelledby="programs-title">
+  <div class="wrap">
+    <div class="section-head center reveal">
+      <span class="eyebrow">{c.home.programs.eyebrow}</span>
+      <h2 id="programs-title">{c.home.programs.title}</h2>
+      <p class="lede" style="margin-inline:auto">{c.home.programs.text}</p>
+    </div>
+    <div class="grid grid-3">{list.map((p) => <ProgramCard lang={lang} p={p} />)}</div>
+    {showAll && <p class="text-center" style="margin-top:2rem"><a class="btn btn-ghost" href={localePath(lang, '/courses')}>{c.cta.allPrograms}<Icon name="arrow" /></a></p>}
+  </div>
+</section>
+<style>[dir='rtl'] .btn svg { transform: scaleX(-1); }</style>

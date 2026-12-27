@@ -1,0 +1,98 @@
+---
+import { type Lang } from '@/config/site';
+import { getCopy } from '@/content';
+import Icon from '@/components/Icon.astro';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = getCopy(lang);
+const m = c.home.money;
+---
+<section class="section section-dark grain money" id="money" aria-labelledby="money-title">
+  <div class="orb" style="width:600px;height:600px;background:var(--teal);inset-inline-end:-200px;top:-200px;opacity:.35"></div>
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">{m.eyebrow}</span>
+      <h2 id="money-title">{m.title}</h2>
+    </div>
+    <h3 class="sub reveal">{m.savedTitle}</h3>
+    <div class="grid grid-3">
+      {m.saved.map((s, i) => (
+        <div class="glass-dark card saved reveal" data-tilt>
+          <span class={`icon-badge ${['amber', 'orange', ''][i]}`}><Icon name={['book', 'shield', 'check'][i]} /></span>
+          <span class="tag">{s.tag}</span>
+          <h4>{s.title}</h4>
+          <p>{s.text}</p>
+        </div>
+      ))}
+    </div>
+    <div class="grid grid-3 facts">
+      <div class="fact reveal"><Icon name="coins" /><div><b>{m.tuitionTitle}</b><span class="amber">{m.tuitionSub}</span><p>{m.tuitionText}</p></div></div>
+      <div class="fact reveal"><Icon name="clock" /><div><b>{m.timeTitle}</b><p>{m.timeText}</p></div></div>
+      <div class="fact reveal"><Icon name="briefcase" /><div><b>{m.earnTitle}</b><p>{m.earnText}</p></div></div>
+    </div>
+    <h3 class="sub reveal" id="tools">{m.toolsTitle}</h3>
+    <div class="grid grid-2 tools">
+      <div class="card calc reveal">
+        <span class="icon-badge amber"><Icon name="coins" /></span>
+        <h4>{m.calcTitle}</h4>
+        <p>{m.calcText}</p>
+        <label class="range-label" for="salary">{m.calcText.split('?')[0].split('.').pop()}?</label>
+        <input id="salary" type="range" min="5000" max="25000" step="500" value="9000" data-salary dir="ltr" />
+        <output for="salary" class="out" data-salary-out>9,000 ₪</output>
+        <p class="result">{m.calcResult} <b dir="ltr"><span data-salary-total>108,000</span> ₪</b></p>
+        <small>{m.calcNote}</small>
+      </div>
+      <form class="card calc reveal" data-chance-form data-good={m.chanceResultGood} data-talk={m.chanceResultTalk} novalidate>
+        <span class="icon-badge orange"><Icon name="spark" /></span>
+        <h4>{m.chanceTitle}</h4>
+        <p>{m.chanceText}</p>
+        <div class="two">
+          <div class="field"><label for="g-math">{m.math}</label><input id="g-math" name="math" type="number" min="0" max="100" inputmode="numeric" placeholder="55–100" dir="ltr" /></div>
+          <div class="field"><label for="g-eng">{m.english}</label><input id="g-eng" name="english" type="number" min="0" max="100" inputmode="numeric" placeholder="55–100" dir="ltr" /></div>
+        </div>
+        <button class="btn btn-primary" type="submit">{m.check}<Icon name="arrow" /></button>
+        <p class="form-status" data-chance-result role="status" aria-live="polite"></p>
+        <a class="tool-link" href="/bagrut/" target="_blank" rel="noopener"><Icon name="external" size={16} />{c.bagrutTool}</a>
+      </form>
+    </div>
+    <div class="summary reveal">
+      <h3>{m.summaryTitle}</h3>
+      <ul class="cluster eq" role="list">
+        {m.summary.map((s, i) => (<><li>{s}</li>{i < m.summary.length - 1 && <li class="op" aria-hidden="true">+</li>}</>))}
+        <li class="op" aria-hidden="true">=</li>
+        <li class="res">{m.summaryTag}</li>
+      </ul>
+    </div>
+  </div>
+</section>
+<style>
+  .money { overflow: hidden; }
+  .sub { margin: clamp(2rem, 4vw, 3rem) 0 1.25rem; font-size: var(--fs-h3); }
+  .saved { padding: 1.5rem; display: grid; gap: 0.6rem; align-content: start; }
+  .saved .tag { position: absolute; top: 1rem; inset-inline-end: 1rem; background: var(--amber); color: var(--ink); font-weight: 800; padding: 0.25rem 0.7rem; border-radius: var(--r-pill); font-size: var(--fs-xs); }
+  .saved p { color: rgba(255, 255, 255, 0.78); font-size: var(--fs-sm); }
+  .facts { margin-top: 1.5rem; }
+  .fact { display: flex; gap: 1rem; padding: 1.25rem; border-radius: var(--r-lg); border: 1px solid rgba(255, 255, 255, 0.12); }
+  .fact > svg { flex: none; color: var(--amber); }
+  .fact b { display: block; font-size: var(--fs-lg); }
+  .fact .amber { color: var(--amber); font-weight: 700; display: block; }
+  .fact p { color: rgba(255, 255, 255, 0.78); font-size: var(--fs-sm); margin-top: 0.35rem; }
+  .calc { color: var(--ink); display: grid; gap: 0.75rem; align-content: start; }
+  .calc .icon-badge { justify-self: start; }
+  .calc p { color: var(--ink-70); font-size: var(--fs-sm); }
+  .range-label { font-weight: 600; font-size: var(--fs-sm); }
+  input[type='range'] { width: 100%; accent-color: var(--orange); }
+  .out { font-weight: 800; font-size: var(--fs-h3); color: var(--teal-deep); }
+  .result { background: var(--teal-mist); border-radius: var(--r-md); padding: 0.9rem 1rem; color: var(--teal-deep) !important; font-weight: 600; }
+  .result b { font-size: var(--fs-h3); display: block; margin-top: 0.2rem; }
+  .calc small { color: var(--ink-50); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+  .tool-link { display: inline-flex; align-items: center; gap: 0.4rem; font-size: var(--fs-sm); font-weight: 600; justify-self: start; }
+  .summary { margin-top: clamp(2.5rem, 5vw, 4rem); text-align: center; }
+  .summary h3 { margin-bottom: 1.25rem; }
+  .eq { justify-content: center; gap: 0.75rem; }
+  .eq li { padding: 0.7rem 1.2rem; border-radius: var(--r-pill); background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.16); font-weight: 600; }
+  .eq .op { background: none; border: 0; color: var(--amber); font-size: var(--fs-h3); padding: 0 0.25rem; font-weight: 800; }
+  .eq .res { background: var(--amber); color: var(--ink); font-weight: 800; }
+  @media (max-width: 600px) { .two { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,25 @@
+---
+import Base from '@/layouts/Base.astro';
+import Icon from '@/components/Icon.astro';
+import { localePath, type Lang } from '@/config/site';
+import { getCopy } from '@/content';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = getCopy(lang);
+---
+<Base lang={lang} seo="thankYou" path="/thank-you" theme="dark" noindex>
+  <section class="section section-dark grain ty">
+    <div class="wrap-narrow text-center stack">
+      <div class="icon-badge" style="margin-inline:auto;width:76px;height:76px;background:linear-gradient(145deg,#15803d,#166534)"><Icon name="check" size={36} /></div>
+      <h1>{c.thankYou.title}</h1>
+      <p class="lede" style="margin-inline:auto">{c.thankYou.text}</p>
+      <p style="color:rgba(255,255,255,.8)">{c.thankYou.next[0]} {c.thankYou.next[1]}</p>
+      <div class="cluster" style="justify-content:center">
+        <a class="btn btn-primary" href={localePath(lang, '/booking')}><Icon name="calendar" />{c.cta.consult}</a>
+        <a class="btn btn-outline-light" href={localePath(lang, '/courses')}>{c.cta.allPrograms}</a>
+        <a class="btn btn-light" href={localePath(lang, '/')}>{c.cta.backHome}</a>
+      </div>
+    </div>
+  </section>
+</Base>
+<style>.ty { min-height: 100svh; display: flex; align-items: center; padding-top: 6rem; }</style>

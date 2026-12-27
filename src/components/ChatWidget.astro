@@ -1,0 +1,37 @@
+---
+import { site, type Lang } from '@/config/site';
+import { getCopy } from '@/content';
+import { waHref } from '@/lib/url';
+import Icon from './Icon.astro';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = getCopy(lang);
+/** The FAQ is embedded so the assistant can answer offline (keyword search) when the API is not configured. */
+const kb = [...c.faq, ...c.programs.flatMap((p) => p.faq)];
+---
+<button class="chat-fab" type="button" aria-controls="chat" aria-expanded="false" data-open-chat aria-label={c.chat.open}>
+  <span class="dot"><Icon name="chat" /></span><span class="lbl">{c.cta.chat}</span>
+</button>
+<section class="chat" id="chat" role="dialog" aria-label={c.chat.title} data-chat data-kb={JSON.stringify(kb)} data-offline={c.chat.offline} data-thinking={c.chat.thinking} data-error={c.chat.errorMsg} data-none={c.faqPage.none}>
+  <header class="chat-head">
+    <span class="avatar"><Icon name="spark" /></span>
+    <div><h3>{c.chat.title}</h3><p>{c.chat.sub}</p></div>
+    <button class="x" type="button" aria-label={c.chat.close} data-close-chat><Icon name="close" size={20} /></button>
+  </header>
+  <div class="chat-log" data-chat-log aria-live="polite"></div>
+  <div class="chat-starters" data-chat-starters>
+    {c.chat.starters.map((s) => <button type="button" data-starter>{s}</button>)}
+  </div>
+  <form class="chat-form" data-chat-form>
+    <label class="visually-hidden" for="chat-input">{c.chat.placeholder}</label>
+    <input id="chat-input" type="text" name="q" placeholder={c.chat.placeholder} autocomplete="off" maxlength="500" />
+    <button type="submit" aria-label={c.chat.send}><Icon name="send" class="flip" /></button>
+  </form>
+  <div class="chat-foot">
+    <span>{c.chat.disclaimer}</span>
+    <a href={waHref(c.form.whatsappPrefill)} target="_blank" rel="noopener" data-track="whatsapp_click">{c.chat.human}</a>
+  </div>
+</section>
+<style>
+  [dir='rtl'] .flip { transform: scaleX(-1); }
+</style>

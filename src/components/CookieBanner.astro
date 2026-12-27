@@ -1,0 +1,14 @@
+---
+import { localePath, type Lang } from '@/config/site';
+import { getCopy } from '@/content';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = getCopy(lang);
+---
+<div class="cookie" id="cookie" role="dialog" aria-live="polite" aria-label="Cookies">
+  <p>{c.cookie.text} <a href={localePath(lang, '/privacy')}>{c.legal.privacyTitle}</a></p>
+  <div class="row">
+    <button class="btn btn-ghost btn-sm" type="button" data-consent="deny">{c.cookie.decline}</button>
+    <button class="btn btn-teal btn-sm" type="button" data-consent="grant">{c.cookie.accept}</button>
+  </div>
+</div>

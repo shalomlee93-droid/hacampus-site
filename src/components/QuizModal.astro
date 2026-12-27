@@ -1,0 +1,62 @@
+---
+import { site, type Lang } from '@/config/site';
+import { getCopy } from '@/content';
+import Icon from './Icon.astro';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = getCopy(lang);
+const steps = [
+  { key: 'age', q: c.quiz.age, opts: c.quiz.ages },
+  { key: 'bagrut', q: c.quiz.bagrut, opts: c.quiz.bagrutOpts },
+  { key: 'track', q: c.quiz.track, opts: c.quiz.trackOpts },
+];
+---
+<div class="modal" id="quiz-modal" role="dialog" aria-modal="true" aria-labelledby="quiz-title" data-quiz>
+  <div class="scrim" data-close-quiz></div>
+  <div class="dialog">
+    <button class="x" type="button" aria-label={c.nav.close} data-close-quiz><Icon name="close" size={20} /></button>
+    <span class="eyebrow">{c.nav.eligibility}</span>
+    <h2 id="quiz-title" style="font-size:var(--fs-h3)">{c.quiz.title}</h2>
+    <p class="muted" style="margin-top:.35rem">{c.quiz.sub}</p>
+    <div class="quiz-progress" aria-hidden="true"><i data-quiz-bar></i></div>
+    <p class="muted" style="font-size:var(--fs-xs)" data-quiz-stepline>{c.quiz.step(1, 4)}</p>
+    {steps.map((s, i) => (
+      <section class="quiz-step" data-step={i + 1} data-active={i === 0 ? '' : undefined}>
+        <h3>{s.q}</h3>
+        <div class="choice-grid">
+          {s.opts.map((o) => <button type="button" class="choice" data-quiz-pick={s.key} data-value={o}>{o}</button>)}
+        </div>
+      </section>
+    ))}
+    <section class="quiz-step" data-step="4">
+      <h3>{c.quiz.good}</h3>
+      <p class="muted" style="margin-bottom:1rem">{c.quiz.goodSub}</p>
+      <form class="lead-form compact" method="post" action={`${site.api.base}/lead`} novalidate data-lead-form data-source="Eligibility Quiz" data-lang={lang}>
+        <div class="honey" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label></div>
+        <input type="hidden" name="started_at" value="" data-started />
+        <input type="hidden" name="quiz" value="" data-quiz-payload />
+        <div class="field"><label for="qz-name">{c.form.name}</label><input id="qz-name" name="full_name" type="text" autocomplete="name" required minlength="2" /><span class="error">{c.form.invalidName}</span></div>
+        <div class="field"><label for="qz-phone">{c.form.phone}</label><input id="qz-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" required pattern={'[0-9 \\(\\)\\+\\-]{9,}'} /><span class="error">{c.form.invalidPhone}</span></div>
+        <div class="field"><label for="qz-email">{c.form.email}</label><input id="qz-email" name="email" type="email" autocomplete="email" dir="ltr" /><span class="error">{c.form.invalidEmail}</span></div>
+        <input type="hidden" name="program" value="" data-quiz-program />
+        {site.api.turnstileSiteKey && <div class="cf-turnstile" data-sitekey={site.api.turnstileSiteKey} data-size="flexible"></div>}
+        <button class="btn btn-primary btn-lg btn-block" type="submit"><span data-label>{c.form.submit}</span><Icon name="arrow" /></button>
+        <p class="form-status" role="status" aria-live="polite"></p>
+        <a class="btn btn-whatsapp btn-block" href="#" data-wa-fallback hidden target="_blank" rel="noopener"><Icon name="whatsapp" />{c.form.fallbackBtn}</a>
+        <p class="muted" style="font-size:var(--fs-xs);text-align:center">{c.home.consult.secure}</p>
+      </form>
+    </section>
+    <section class="quiz-step" data-step="5">
+      <div class="text-center stack" style="padding:1.5rem 0">
+        <div class="icon-badge" style="margin-inline:auto;background:linear-gradient(145deg,#15803d,#166534)"><Icon name="check" /></div>
+        <h3>{c.quiz.successTitle}</h3>
+        <p class="muted">{c.quiz.successText}</p>
+      </div>
+    </section>
+    <button type="button" class="btn btn-ghost btn-sm" data-quiz-back hidden style="margin-top:1rem"><Icon name="arrow" style="transform:none" />{c.cta.back}</button>
+  </div>
+</div>
+<style>
+  .lead-form { display: grid; gap: 0.8rem; }
+  [dir='rtl'] .lead-form .btn svg { transform: scaleX(-1); }
+</style>

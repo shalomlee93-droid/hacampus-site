@@ -1,0 +1,14 @@
+{
+  "name": "hacampus-api",
+  "private": true,
+  "type": "module",
+  "description": "Cloudflare Worker: forwards website leads to the HA Campus CRM and proxies the AI study advisor. Secrets live here, never in the static site.",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node --test test/"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

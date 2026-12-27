@@ -1,0 +1,67 @@
+---
+import { Image } from 'astro:assets';
+import { site, localePath, type Lang } from '@/config/site';
+import { getCopy } from '@/content';
+import Icon from './Icon.astro';
+import logoDark from '@/assets/brand/logo-dark.png';
+import logoWhite from '@/assets/brand/logo-white.png';
+interface Props { lang: Lang; switchHref: string; currentPath: string }
+const { lang, switchHref, currentPath } = Astro.props;
+const c = getCopy(lang);
+const L = (p: string) => localePath(lang, p);
+const items = [
+  { href: L('/about'), label: c.nav.about, path: '/about' },
+  { href: L('/courses'), label: c.nav.programs, path: '/courses' },
+  { href: L('/certificates'), label: c.nav.certificates, path: '/certificates', badge: c.nav.newBadge },
+  { href: L('/faq'), label: c.nav.faq, path: '/faq' },
+  { href: L('/contact'), label: c.nav.contact, path: '/contact' },
+  { href: site.external.studentsPortal, label: c.nav.students, external: true },
+];
+const isCurrent = (p?: string) => p && (currentPath === p || (p !== '/' && currentPath.startsWith(p + '/')));
+---
+<header class="header" id="header">
+  <div class="wrap bar">
+    <a class="brand" href={L('/')} aria-label={`${site.name[lang]} – ${c.nav.home}`}>
+      <Image src={logoDark} alt={site.name[lang]} class="logo-dark" width={222} height={72} loading="eager" />
+      <Image src={logoWhite} alt="" class="logo-light" width={222} height={67} loading="eager" />
+    </a>
+    <nav class="nav" aria-label={c.nav.menu}>
+      {items.map((it) => (
+        <a href={it.href} aria-current={isCurrent(it.path) ? 'page' : undefined} target={it.external ? '_blank' : undefined} rel={it.external ? 'noopener' : undefined}>
+          {it.label}{it.badge && <span class="badge">{it.badge}</span>}{it.external && <Icon name="external" size={14} />}
+        </a>
+      ))}
+    </nav>
+    <div class="header-actions">
+      <a class="lang-switch desk" href={switchHref} lang={lang === 'he' ? 'ar' : 'he'} hreflang={lang === 'he' ? 'ar' : 'he'} title={c.nav.switchTo}><Icon name="language" size={18} />{c.nav.switchTo}</a>
+      <button class="btn btn-primary btn-sm" type="button" data-open-quiz data-source="Navbar CTA">{c.nav.eligibility}<Icon name="arrow" /></button>
+      <button class="menu-btn" type="button" aria-label={c.nav.menu} aria-controls="drawer" aria-expanded="false" data-open-menu><Icon name="menu" size={26} /></button>
+    </div>
+  </div>
+</header>
+<div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label={c.nav.menu}>
+  <div class="scrim" data-close-menu></div>
+  <div class="panel">
+    <div class="top">
+      <a class="brand" href={L('/')}><Image src={logoDark} alt={site.name[lang]} width={160} height={52} /></a>
+      <button class="menu-btn" type="button" aria-label={c.nav.close} data-close-menu style="display:grid"><Icon name="close" size={26} /></button>
+    </div>
+    <nav aria-label={c.nav.menu}>
+      {items.map((it) => (
+        <a href={it.href} aria-current={isCurrent(it.path) ? 'page' : undefined} target={it.external ? '_blank' : undefined} rel={it.external ? 'noopener' : undefined}>
+          <span>{it.label}{it.badge && <span class="badge" style="margin-inline-start:.4rem;font-size:.65rem;background:var(--orange);color:#fff;border-radius:999px;padding:.1rem .4rem">{it.badge}</span>}</span>
+          <Icon name={it.external ? 'external' : 'arrow'} size={18} class="flip" />
+        </a>
+      ))}
+      <a href={L('/booking')}><span>{c.nav.booking}</span><Icon name="calendar" size={18} /></a>
+    </nav>
+    <div class="drawer-cta">
+      <button class="btn btn-primary btn-block" type="button" data-open-quiz data-source="Mobile Menu CTA">{c.nav.eligibility}</button>
+      <a class="btn btn-whatsapp btn-block" href={`${site.whatsapp}?text=${encodeURIComponent(c.form.whatsappPrefill)}`} target="_blank" rel="noopener" data-track="whatsapp_click"><Icon name="whatsapp" />{c.cta.whatsapp}</a>
+      <a class="lang-switch" href={switchHref} lang={lang === 'he' ? 'ar' : 'he'} style="justify-content:center"><Icon name="language" size={18} />{c.nav.switchTo}</a>
+    </div>
+  </div>
+</div>
+<style>
+  [dir='rtl'] .flip { transform: scaleX(-1); }
+</style>

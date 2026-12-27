@@ -1,0 +1,74 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHero from '@/components/PageHero.astro';
+import LeadForm from '@/components/LeadForm.astro';
+import ConsultCta from '@/components/home/ConsultCta.astro';
+import Icon from '@/components/Icon.astro';
+import { type Lang } from '@/config/site';
+import { getCopy } from '@/content';
+import { breadcrumbs } from '@/lib/schema';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = getCopy(lang);
+const cp = c.certificatesPage;
+const total = c.certificates.reduce((n, k) => n + k.courses.length, 0);
+const icons = ['users', 'cap', 'briefcase', 'book', 'sun'];
+---
+<Base lang={lang} seo="certificates" path="/certificates" theme="dark" jsonLd={[breadcrumbs(lang, [{ name: c.nav.certificates, path: '/certificates' }])]}>
+  <PageHero lang={lang} eyebrow={cp.eyebrow} title={cp.title} lede={cp.lede} crumbs={[{ name: c.nav.certificates, path: '/certificates' }]}>
+    <p class="chip chip-amber" style="margin-top:1rem">{cp.count(total)}</p>
+  </PageHero>
+  <section class="section">
+    <div class="wrap">
+      <div class="card quiz reveal" data-career-quiz data-result-people={cp.resultPeople} data-result-office={cp.resultOffice}>
+        <div class="qhead"><span class="icon-badge amber"><Icon name="spark" /></span><div><h2 style="font-size:var(--fs-h3)">{cp.quizTitle}</h2><p class="muted" style="font-size:var(--fs-sm)">{cp.quizText}</p></div></div>
+        <div data-cq-step="1"><h3>{cp.q1}</h3><div class="choice-grid"><button type="button" class="choice" data-cq-pick="q1" data-value="people">{cp.q1a}</button><button type="button" class="choice" data-cq-pick="q1" data-value="office">{cp.q1b}</button></div></div>
+        <div data-cq-step="2" hidden><h3>{cp.q2}</h3><div class="choice-grid"><button type="button" class="choice" data-cq-pick="q2" data-value="people">{cp.q2a}</button><button type="button" class="choice" data-cq-pick="q2" data-value="office">{cp.q2b}</button></div></div>
+        <div data-cq-step="3" hidden class="grid grid-2" style="align-items:start">
+          <div class="stack"><p class="muted">{cp.result}</p><h3 class="res" data-cq-result></h3><p class="muted" style="font-size:var(--fs-sm)">{cp.resultCta}</p></div>
+          <LeadForm lang={lang} source="Career Quiz" compact showProgram={false} id="cq-form" />
+        </div>
+      </div>
+      <div class="toolbar reveal">
+        <div class="filters" role="group" aria-label={cp.filterAll}>
+          <button type="button" class="chip" data-cert-filter="all" aria-pressed="true">{cp.filterAll}</button>
+          {c.certificates.map((k) => <button type="button" class="chip" data-cert-filter={k.slug} aria-pressed="false">{k.title}</button>)}
+        </div>
+        <div class="field search"><label class="visually-hidden" for="cert-q">{cp.search}</label><input id="cert-q" type="search" placeholder={cp.search} data-cert-search autocomplete="off" /></div>
+      </div>
+      <div class="grid grid-2 cats">
+        {c.certificates.map((k, i) => (
+          <article class="card cat reveal" data-cert-cat={k.slug} data-audience={k.audience}>
+            <header><span class={`icon-badge ${['', 'orange', 'amber', '', 'orange'][i]}`}><Icon name={icons[i]} /></span><div><h2>{k.title}</h2><p class="muted">{k.short}</p></div></header>
+            <ul class="courses" role="list">{k.courses.map((co) => <li data-course><Icon name="check" size={16} />{co}</li>)}</ul>
+            <button class="btn btn-ghost btn-sm" type="button" data-open-quiz data-source={`Certificates: ${k.slug}`}>{c.cta.details}<Icon name="arrow" size={16} /></button>
+          </article>
+        ))}
+      </div>
+      <p class="muted reveal" style="margin-top:1.5rem;font-size:var(--fs-sm)">{cp.note}</p>
+    </div>
+  </section>
+  <ConsultCta lang={lang} source="Certificates page" program="לימודי תעודה" />
+</Base>
+<style>
+  .quiz { padding: clamp(1.25rem, 3vw, 2rem); margin-bottom: 2.5rem; display: grid; gap: 1.25rem; background: linear-gradient(135deg, #fff, var(--amber-mist)); }
+  .qhead { display: flex; gap: 1rem; align-items: center; }
+  .quiz h3 { font-size: var(--fs-lg); margin-bottom: 0.75rem; }
+  .res { color: var(--teal-deep); font-size: var(--fs-h3) !important; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+  .filters { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .filters .chip { border: 1.5px solid transparent; cursor: pointer; }
+  .filters .chip[aria-pressed='true'] { background: var(--teal); color: #fff; }
+  .search { min-width: min(100%, 280px); }
+  .cat { display: grid; gap: 1rem; align-content: start; transition: box-shadow var(--dur-3); }
+  .cat header { display: flex; gap: 1rem; align-items: flex-start; }
+  .cat header .icon-badge { flex: none; }
+  .cat h2 { font-size: var(--fs-lg); }
+  .cat p { font-size: var(--fs-sm); }
+  .courses { display: grid; gap: 0.45rem; }
+  .courses li { display: flex; gap: 0.5rem; align-items: center; font-size: var(--fs-sm); color: var(--ink-70); }
+  .courses svg { color: var(--teal); flex: none; }
+  .cat .btn { justify-self: start; }
+  :global(.cq-highlight) { box-shadow: 0 0 0 3px var(--amber), var(--shadow-2) !important; }
+  [dir='rtl'] .cat .btn svg { transform: scaleX(-1); }
+</style>

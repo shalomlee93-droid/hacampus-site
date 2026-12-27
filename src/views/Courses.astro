@@ -1,0 +1,58 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHero from '@/components/PageHero.astro';
+import ProgramCard from '@/components/ProgramCard.astro';
+import ConsultCta from '@/components/home/ConsultCta.astro';
+import Icon from '@/components/Icon.astro';
+import { localePath, type Lang } from '@/config/site';
+import { getCopy } from '@/content';
+import { breadcrumbs, course } from '@/lib/schema';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = getCopy(lang);
+const pp = c.programsPage;
+---
+<Base lang={lang} seo="programs" path="/courses" theme="dark" jsonLd={[breadcrumbs(lang, [{ name: c.nav.programs, path: '/courses' }]), { '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: c.programs.map((p, i) => ({ '@type': 'ListItem', position: i + 1, item: course(lang, p) })) }]}>
+  <PageHero lang={lang} eyebrow={pp.eyebrow} title={pp.title} lede={pp.lede} crumbs={[{ name: c.nav.programs, path: '/courses' }]} />
+  <section class="section">
+    <div class="wrap grid grid-3">{c.programs.map((p) => <ProgramCard lang={lang} p={p} />)}</div>
+  </section>
+  <section class="section section-white">
+    <div class="wrap">
+      <h2 class="reveal" style="margin-bottom:1.5rem">{pp.compareTitle}</h2>
+      <div class="table-scroll reveal">
+        <table class="compare">
+          <thead><tr>{pp.compareCols.map((h) => <th scope="col">{h}</th>)}</tr></thead>
+          <tbody>
+            {c.programs.map((p) => (
+              <tr>
+                <th scope="row"><a href={localePath(lang, `/courses/${p.slug}`)}>{p.title}</a></th>
+                <td class="ok">{p.duration}</td>
+                <td>{p.forWhom[0]}</td>
+                <td>{p.objectives[0]}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap card teaser reveal">
+      <div class="stack">
+        <span class="eyebrow">{c.nav.certificates}</span>
+        <h2>{pp.certTeaserTitle}</h2>
+        <p class="muted">{pp.certTeaserText}</p>
+      </div>
+      <a class="btn btn-primary btn-lg" href={localePath(lang, '/certificates')}>{c.cta.allCertificates}<Icon name="arrow" /></a>
+    </div>
+  </section>
+  <ConsultCta lang={lang} source="Courses page" />
+</Base>
+<style>
+  .table-scroll { overflow-x: auto; }
+  .compare th[scope='row'] { font-weight: 700; min-width: 180px; }
+  .compare td { min-width: 180px; font-size: var(--fs-sm); color: var(--ink-70); }
+  .teaser { display: flex; justify-content: space-between; align-items: center; gap: 2rem; flex-wrap: wrap; padding: clamp(1.5rem, 4vw, 3rem); background: linear-gradient(135deg, var(--amber-mist), #fff); }
+  [dir='rtl'] .teaser .btn svg { transform: scaleX(-1); }
+</style>

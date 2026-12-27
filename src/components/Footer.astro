@@ -1,0 +1,63 @@
+---
+import { Image } from 'astro:assets';
+import { site, localePath, type Lang } from '@/config/site';
+import { getCopy } from '@/content';
+import { mailHref, telHref, waHref, mapsHref } from '@/lib/url';
+import Icon from './Icon.astro';
+import logoWhite from '@/assets/brand/logo-white.png';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = getCopy(lang);
+const L = (p: string) => localePath(lang, p);
+const year = new Date().getFullYear();
+---
+<footer class="footer">
+  <span class="orb" style="width:420px;height:420px;background:var(--teal);inset-inline-end:-120px;top:-160px;opacity:.35"></span>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <Image src={logoWhite} alt={site.name[lang]} class="logo" width={200} height={60} />
+        <p style="max-width:40ch;font-size:var(--fs-sm)">{c.footer.about}</p>
+        <div class="social">
+          <a href={site.social.facebook} target="_blank" rel="noopener" aria-label="Facebook"><Icon name="facebook" size={20} /></a>
+          <a href={site.social.instagram} target="_blank" rel="noopener" aria-label="Instagram"><Icon name="instagram" size={20} /></a>
+          <a href={waHref()} target="_blank" rel="noopener" aria-label="WhatsApp" data-track="whatsapp_click"><Icon name="whatsapp" size={20} /></a>
+        </div>
+      </div>
+      <div>
+        <h3>{c.footer.contact}</h3>
+        <ul>
+          <li><Icon name="phone" size={18} /><a href={telHref()} data-track="phone_click"><span class="num">{site.phone.display}</span></a></li>
+          <li><Icon name="mail" size={18} /><a href={mailHref()} data-track="email_click">{site.email}</a></li>
+          {site.branches.map((b) => <li><Icon name="pin" size={18} /><a href={mapsHref(b.mapQuery)} target="_blank" rel="noopener">{b.name[lang]}: {b.short[lang]}</a></li>)}
+          <li><Icon name="clock" size={18} /><span>{c.contact.hoursText}</span></li>
+        </ul>
+      </div>
+      <div>
+        <h3>{c.footer.links}</h3>
+        <ul>
+          <li><a href={L('/about')}>{c.nav.about}</a></li>
+          <li><a href={L('/courses')}>{c.nav.programs}</a></li>
+          <li><a href={L('/certificates')}>{c.nav.certificates}</a></li>
+          <li><a href={L('/faq')}>{c.nav.faq}</a></li>
+          <li><a href={L('/booking')}>{c.nav.booking}</a></li>
+          <li><a href={site.external.studentsPortal} target="_blank" rel="noopener">{c.nav.students}</a></li>
+          <li><a href={site.external.bagrutCalculator}>{c.bagrutTool}</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>{c.footer.legal}</h3>
+        <ul>
+          <li><a href={L('/terms')}>{c.legal.termsTitle}</a></li>
+          <li><a href={L('/privacy')}>{c.legal.privacyTitle}</a></li>
+          <li><a href={L('/accessibility')}>{c.footer.a11y}</a></li>
+        </ul>
+        <p style="margin-top:1.25rem;font-size:var(--fs-xs);opacity:.7">{c.footer.disclaimer}</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span class="num">{year}</span> {c.footer.rights}</span>
+      <span>{c.footer.madeFor}</span>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,39 @@
+---
+/**
+ * Academic partners. Uses a logo file per partner from src/assets/partners when it exists (prt_<key>),
+ * and falls back to the institution's name, so the strip never shows a broken image.
+ */
+import { Image } from 'astro:assets';
+import { site, type Lang } from '@/config/site';
+import { getCopy } from '@/content';
+interface Props { lang: Lang; title?: string; compact?: boolean }
+const { lang, title, compact = false } = Astro.props;
+const c = getCopy(lang);
+const logos = import.meta.glob<{ default: ImageMetadata }>('/src/assets/partners/*.{png,webp,jpg,svg}', { eager: true });
+const byKey = (key: string) => Object.entries(logos).find(([p]) => p.includes(`/${key}.`))?.[1].default;
+const items = site.partners.map((p) => ({ ...p, img: byKey(p.key) }));
+const track = [...items, ...items];
+---
+<section class={`partners ${compact ? 'compact' : ''}`} aria-labelledby="partners-title">
+  <div class="wrap">
+    <h2 id="partners-title" class="ptitle">{title ?? c.home.partners.title}</h2>
+    <div class="marquee" role="list">
+      <div class="marquee-track">
+        {track.map((p, i) => (
+          <div class="logo" role="listitem" aria-hidden={i >= items.length ? 'true' : undefined} title={p.name[lang]}>
+            {p.img ? <Image src={p.img} alt={p.name[lang]} height={44} widths={[160, 320]} sizes="160px" loading="lazy" /> : <span class="name">{p.name[lang]}</span>}
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+<style>
+  .partners { padding-block: clamp(2rem, 4vw, 3rem); background: var(--white); border-block: 1px solid var(--line); }
+  .ptitle { text-align: center; font-size: var(--fs-sm); font-weight: 600; color: var(--ink-50); letter-spacing: 0.04em; margin-bottom: 1.5rem; }
+  .logo { display: flex; align-items: center; justify-content: center; height: 56px; min-width: 120px; padding-inline: 0.5rem; filter: grayscale(1) contrast(0.9); opacity: 0.75; transition: filter var(--dur-2), opacity var(--dur-2); }
+  .logo:hover { filter: none; opacity: 1; }
+  .logo img { height: 44px; width: auto; object-fit: contain; }
+  .name { font-weight: 700; color: var(--teal-deep); white-space: nowrap; font-size: var(--fs-md); padding: 0.5rem 1rem; border: 1.5px solid var(--teal-soft); border-radius: var(--r-pill); }
+  .compact .ptitle { margin-bottom: 1rem; }
+</style>
