@@ -20,7 +20,7 @@ Source: https://www.ha-campus.co.il/ (Hebrew) and /ar (Arabic), fetched through 
 * Every piece of visible text in both languages (see `src/content/he.ts`, `src/content/ar.ts`), including the hidden-section texts (about, courses, certificates, FAQ, terms, privacy).
 * Logo, brand colours (teal `#007070`, orange `#e86828`, amber `#f8a818`), the three-spine logo motif, all photos.
 * Phone, WhatsApp, e-mail, both branch addresses, social links, consultation hours, partner institutions.
-* All external integrations and URLs: students portal, booking app, bagrut calculator (copied to `public/bagrut/`, same URL `/bagrut/`), internal calculator, USA Campus.
+* All external integrations and URLs: students portal, booking app, bagrut calculator (rebuilt as a site page at the same URL `/bagrut/`; the old app needed its own backend, which GitHub Pages cannot run – its backup is in `legacy/original-site/bagrut/`), internal calculator, USA Campus.
 * The URL scheme: `/`, `/about`, `/courses`, `/certificates`, `/faq`, `/terms`, `/privacy`, `/ar`, `/bagrut/` all still resolve (now as real pages). New URLs were added, never removed.
 * The eligibility quiz flow (same questions, same answer options) and the lead payload fields (now richer).
 

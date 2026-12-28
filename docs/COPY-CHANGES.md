@@ -16,6 +16,8 @@ Everything not listed here is the old site's text, verbatim or lightly re-flowed
 | Removed | Autoplay jingle, fake countdown timer, random quiz result, "sienna" widget | Not brand-safe / replaced by native accessibility. |
 | Thank-you page | New | Conversion tracking target. |
 | Hero visual | The original photo (student with the branded books) was animated into an 8-second realistic clip (Higgsfield Seedance 2.6, image-to-video from that exact photo), played as a silent seamless loop over the photo | Same person, same books, same hallway; the still photo remains the poster/fallback and the only thing search engines and reduced-motion users see. |
+| Bagrut calculator (`/bagrut/`, `/ar/bagrut/`) | New in-site page replacing the standalone app: sector toggle, subject rows with units/grade, live weighted average, per-subject bonus table, "full certificate" check, a recommendation (degree tracks / certificate studies / teaching conversion) and "send me the result on WhatsApp" | Rules copied 1:1 from the old app's backend (recorded in `tests/bagrut.test.mjs`). The old app needed a server GitHub Pages cannot run. The recommendation texts only restate admission facts already on the program pages; the page says the bonus tables of academic institutions may differ. |
+| Booking page | The iframe now shows the CRM's own calendar instead of the base44 booking app | Bookings land in the CRM with its reminders; same visual frame on the page. |
 
 Open questions for the owner (nothing on the site depends on them):
 1. Oranim, Beit Berl, Sapir, Haifa, Al-Qasemi, Arab Academic College Haifa are shown as "partner institutions" exactly as before. Confirm the list is still current.

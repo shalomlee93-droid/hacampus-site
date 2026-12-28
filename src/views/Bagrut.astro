@@ -1,0 +1,175 @@
+---
+/**
+ * Bagrut average calculator – replaces the standalone app the old site served at /bagrut/ (which needed its own
+ * backend) with the same rules computed in the browser (src/lib/bagrut.js), inside the site's design and in both
+ * languages, plus a track recommendation and a "send me the result on WhatsApp" button that opens the college line.
+ */
+import Base from '@/layouts/Base.astro';
+import PageHero from '@/components/PageHero.astro';
+import ConsultCta from '@/components/home/ConsultCta.astro';
+import Icon from '@/components/Icon.astro';
+import { localePath, type Lang } from '@/config/site';
+import { getCopy } from '@/content';
+import { breadcrumbs } from '@/lib/schema';
+import { SUBJECTS, TEMPLATES, UNIT_OPTIONS } from '@/lib/bagrut.js';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = getCopy(lang);
+const b = c.bagrut;
+const defaultSector: 'jewish' | 'arab' = lang === 'ar' ? 'arab' : 'jewish';
+const label = (he: string) => (lang === 'ar' ? SUBJECTS.find((s) => s.he === he)?.ar ?? he : he);
+const rows = TEMPLATES[defaultSector] as [string, number][];
+// Everything the page script needs at runtime, in the page's language.
+const runtime = {
+  lang, defaultSector,
+  sectors: b.sectors, status: b.status, complete: b.complete, partial: b.partial, empty: b.empty,
+  unitsTpl: b.unitsOf(999).replace('999', '{n}'), missingTpl: b.missingList('{list}'),
+  table: b.table, remove: b.remove, subjectPlaceholder: b.subjectPlaceholder, subject: b.subject, units: b.units, grade: b.grade,
+  rec: Object.fromEntries(Object.entries(b.rec).map(([k, v]) => [k, { ...v, href: localePath(lang, v.href) }])),
+  shareIntro: b.shareIntro, shareLines: b.shareLines, copied: b.copied, copy: b.copy,
+  labels: Object.fromEntries(SUBJECTS.map((s) => [s.he, lang === 'ar' ? s.ar : s.he])),
+};
+const crumbs = [{ name: b.title, path: '/bagrut' }];
+---
+<Base lang={lang} seo="bagrut" path="/bagrut" theme="dark" jsonLd={[breadcrumbs(lang, crumbs)]}>
+  <PageHero lang={lang} eyebrow={b.eyebrow} title={b.title} lede={b.lede} crumbs={crumbs} />
+  <section class="section calc-section">
+    <div class="wrap layout" data-bagrut>
+      <script type="application/json" data-bagrut-i18n set:html={JSON.stringify(runtime)} />
+      <datalist id="bagrut-subjects">{SUBJECTS.map((s) => <option value={lang === 'ar' ? s.ar : s.he} />)}</datalist>
+      <template data-row-template>
+        <div class="row" data-row>
+          <div class="field subj"><input type="text" name="subject" list="bagrut-subjects" autocomplete="off" aria-label={b.subject} placeholder={b.subjectPlaceholder} /></div>
+          <div class="field"><select name="units" aria-label={b.units}>{UNIT_OPTIONS.map((u) => <option value={u}>{u}</option>)}</select></div>
+          <div class="field"><input type="number" name="grade" min="0" max="100" step="1" inputmode="numeric" dir="ltr" aria-label={b.grade} placeholder="0–100" /></div>
+          <button type="button" class="rm" aria-label={b.remove} data-remove><Icon name="close" size={18} /></button>
+        </div>
+      </template>
+
+      <form class="card input-card reveal" novalidate data-bagrut-form>
+        <fieldset class="sector">
+          <legend>{b.sector}</legend>
+          <div class="choice-grid">
+            {(['jewish', 'arab'] as const).map((k) => (
+              <button type="button" class="choice" data-sector={k} aria-pressed={k === defaultSector ? 'true' : 'false'}>{b.sectors[k]}</button>
+            ))}
+          </div>
+          <p class="hint">{b.sectorHint}</p>
+        </fieldset>
+        <div class="head" aria-hidden="true"><span>{b.subject}</span><span>{b.units}</span><span>{b.grade}</span><span></span></div>
+        <div class="rows" data-rows>
+          {rows.map(([name, units]) => (
+            <div class="row" data-row>
+              <div class="field subj"><input type="text" name="subject" list="bagrut-subjects" autocomplete="off" aria-label={b.subject} placeholder={b.subjectPlaceholder} value={label(name)} /></div>
+              <div class="field"><select name="units" aria-label={b.units}>{UNIT_OPTIONS.map((u) => <option value={u} selected={u === units}>{u}</option>)}</select></div>
+              <div class="field"><input type="number" name="grade" min="0" max="100" step="1" inputmode="numeric" dir="ltr" aria-label={b.grade} placeholder="0–100" /></div>
+              <button type="button" class="rm" aria-label={b.remove} data-remove><Icon name="close" size={18} /></button>
+            </div>
+          ))}
+        </div>
+        <div class="actions">
+          <button type="button" class="btn btn-teal" data-add><Icon name="plus" size={18} />{b.add}</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-reset>{b.reset}</button>
+        </div>
+        <label class="degree"><input type="checkbox" name="degree" data-degree /><span><b>{b.degree}</b><small>{b.degreeHint}</small></span></label>
+        <details class="rules">
+          <summary>{b.rulesTitle}</summary>
+          <ul>{b.rules.map((r) => <li>{r}</li>)}</ul>
+        </details>
+      </form>
+
+      <aside class="result reveal" aria-live="polite">
+        <div class="card score">
+          <span class="eyebrow">{b.resultTitle}</span>
+          <div class="big"><b data-avg dir="ltr">—</b><span>{b.average}</span></div>
+          <div class="meta">
+            <span class="chip chip-light" data-units-chip><Icon name="layers" size={14} /><span data-units>{b.unitsOf(0)}</span></span>
+            <span class="chip" data-complete-chip hidden><Icon name="check" size={14} /><span data-complete></span></span>
+          </div>
+          <p class="missing" data-missing hidden></p>
+          <p class="empty" data-empty>{b.empty}</p>
+        </div>
+        <div class="card breakdown" data-breakdown hidden>
+          <table>
+            <thead><tr><th>{b.table.subject}</th><th>{b.table.units}</th><th>{b.table.grade}</th><th>{b.table.bonus}</th><th>{b.table.status}</th></tr></thead>
+            <tbody data-table></tbody>
+          </table>
+        </div>
+        <div class="card rec" data-rec hidden>
+          <span class="eyebrow">{b.recTitle}</span>
+          <h2 data-rec-title></h2>
+          <p data-rec-text></p>
+          <div class="cluster">
+            <a class="btn btn-primary" data-rec-cta href="#"><span data-rec-cta-text>{b.rec.full.cta}</span><Icon name="arrow" /></a>
+            <a class="btn btn-ghost" href={localePath(lang, '/booking')}><Icon name="calendar" />{c.cta.consult}</a>
+          </div>
+          <div class="share">
+            <a class="btn btn-whatsapp btn-block" data-share href="#" target="_blank" rel="noopener"><Icon name="whatsapp" />{b.share}</a>
+            <button type="button" class="btn btn-ghost btn-sm" data-copy>{b.copy}</button>
+          </div>
+          <small class="disc">{b.disclaimer}</small>
+        </div>
+      </aside>
+    </div>
+  </section>
+  <ConsultCta lang={lang} source="Bagrut calculator" title={b.consultTitle} text={b.consultText} />
+</Base>
+<script src="@/scripts/bagrut.ts"></script>
+<style>
+  .calc-section { background: linear-gradient(180deg, var(--teal-mist) 0, var(--paper) 320px); }
+  .layout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(1.25rem, 3vw, 2.5rem); align-items: start; }
+  .input-card { padding: clamp(1.25rem, 3vw, 2rem); display: grid; gap: 1.25rem; }
+  .sector { border: 0; padding: 0; margin: 0; display: grid; gap: 0.6rem; }
+  .sector legend { font-weight: 700; margin-bottom: 0.5rem; }
+  .hint { font-size: var(--fs-xs); color: var(--ink-50); }
+  .head, .row { display: grid; grid-template-columns: minmax(0, 1fr) 92px 104px 40px; gap: 0.6rem; align-items: center; }
+  .head { font-size: var(--fs-xs); font-weight: 700; color: var(--ink-50); padding: 0 0.25rem; margin-bottom: -0.75rem; }
+  .rows { display: grid; gap: 0.6rem; }
+  .row .field input, .row .field select { padding-block: 0.7rem; }
+  .row.mand .subj input { border-color: var(--teal-soft); background: var(--teal-mist); }
+  .rm { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: #fff; color: var(--ink-50); display: grid; place-items: center; cursor: pointer; transition: color var(--dur-2), border-color var(--dur-2); }
+  .rm:hover { color: var(--danger); border-color: var(--danger); }
+  .actions { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; }
+  .degree { display: flex; gap: 0.75rem; align-items: flex-start; padding: 0.9rem 1rem; border-radius: var(--r-md); border: 1.5px solid var(--line); cursor: pointer; }
+  .degree:has(input:checked) { border-color: var(--teal); background: var(--teal-mist); }
+  .degree input { width: 20px; height: 20px; accent-color: var(--teal); margin-top: 0.15rem; flex: none; }
+  .degree span { display: grid; gap: 0.15rem; }
+  .degree small { color: var(--ink-50); }
+  .rules summary { cursor: pointer; font-weight: 700; color: var(--teal-deep); }
+  .rules ul { margin: 0.75rem 0 0; padding-inline-start: 1.2rem; display: grid; gap: 0.4rem; font-size: var(--fs-sm); color: var(--ink-70); }
+  .result { display: grid; gap: 1rem; position: sticky; top: 90px; }
+  .score { background: linear-gradient(135deg, var(--teal-deep), var(--teal)); color: #fff; padding: 1.5rem; display: grid; gap: 0.75rem; }
+  .score .eyebrow { color: var(--amber); }
+  .big { display: flex; align-items: baseline; gap: 0.75rem; flex-wrap: wrap; }
+  .big b { font-size: clamp(3rem, 6vw, 4.5rem); line-height: 1; color: var(--amber); font-weight: 800; letter-spacing: -0.02em; }
+  .big span { font-weight: 600; opacity: 0.85; }
+  .meta { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .meta .chip { gap: 0.35rem; }
+  [data-complete-chip][data-state='full'] { background: #e8f7ee; color: var(--success); }
+  [data-complete-chip][data-state='partial'] { background: var(--amber-mist); color: #7a4a00; }
+  .missing { font-size: var(--fs-sm); color: #ffe3b3; }
+  .empty { font-size: var(--fs-sm); opacity: 0.85; }
+  .breakdown { padding: 0.5rem 0.25rem; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+  th, td { padding: 0.55rem 0.6rem; text-align: start; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { font-size: var(--fs-xs); color: var(--ink-50); font-weight: 700; }
+  tr:last-child td { border-bottom: 0; }
+  td.n { font-variant-numeric: tabular-nums; }
+  tr[data-status='dropped'] td { color: var(--ink-50); }
+  tr[data-status='dropped'] td:first-child { text-decoration: line-through; }
+  td .st { display: inline-block; padding: 0.15rem 0.55rem; border-radius: var(--r-pill); font-size: var(--fs-xs); font-weight: 700; background: var(--teal-mist); color: var(--teal-deep); }
+  tr[data-status='dropped'] .st { background: var(--paper); color: var(--ink-50); }
+  tr[data-status='reduced'] .st { background: var(--amber-mist); color: #7a4a00; }
+  td .warn { display: block; font-size: var(--fs-xs); color: var(--orange-deep); white-space: normal; }
+  .rec { padding: 1.5rem; display: grid; gap: 0.75rem; background: linear-gradient(135deg, #fff, var(--teal-mist)); }
+  .rec h2 { font-size: var(--fs-h3); }
+  .rec p { color: var(--ink-70); font-size: var(--fs-sm); }
+  .share { display: grid; gap: 0.5rem; margin-top: 0.5rem; justify-items: center; }
+  .disc { color: var(--ink-50); font-size: var(--fs-xs); line-height: 1.5; }
+  @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } .result { position: static; } }
+  @media (max-width: 560px) {
+    .head { display: none; }
+    .row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 40px; }
+    .row .subj { grid-column: 1 / -1; }
+  }
+</style>

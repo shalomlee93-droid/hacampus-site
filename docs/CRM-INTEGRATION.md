@@ -23,7 +23,11 @@ The worker normalises phones (`+972 50…` → `050…`), rejects names < 2 char
 * Public booking API `/api/booking*` with a CORS allow-list that already contains `https://ha-campus.co.il` and `https://www.ha-campus.co.il`, and the embeddable page `/booking?embed=1`.
 
 ## Booking page
-`/booking/` embeds the booking app the old site linked to (`site.external.booking`) and keeps an "open in new window" link. To switch to the CRM's own form, change `embedSrc` in `src/views/Booking.astro` to `site.external.crmBookingEmbed`. Both are already configured in `src/config/site.ts`.
+`/booking/` and `/ar/booking/` embed the CRM's own calendar (`site.external.crmBookingEmbed` = `/booking?embed=1`), so every appointment lands in the CRM, which sends the confirmation and the WhatsApp/e-mail reminders. The "open in new window" button opens the same calendar with its header (`site.external.booking`). The embed posts its height (`hacampus-booking:height`); `app.ts` resizes the iframe and accepts the message only from the CRM origin.
+
+* The CRM allows framing only from `https://ha-campus.co.il` and `https://www.ha-campus.co.il` (`frame-ancestors` in its `next.config.mjs`), so on `localhost` the iframe stays blank – that is the CRM's CSP, not a bug. It renders once the site is served from the real domain.
+* The third-party booking app the old site used (`beautiful-campus-book-flow.base44.app`) is no longer linked; its URL is kept as `site.external.bookingLegacy` for reference.
+* The calendar's track list is the CRM's `BOOKING_TRACKS`; the site does not pass a preselected track (the embed page reads only `embed=1`).
 
 ## Activation checklist
 1. `wrangler secret put LEAD_WEBHOOK_SECRET` with the CRM's value.

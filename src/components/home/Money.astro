@@ -1,5 +1,5 @@
 ---
-import { type Lang } from '@/config/site';
+import { localePath, type Lang } from '@/config/site';
 import { getCopy } from '@/content';
 import Icon from '@/components/Icon.astro';
 interface Props { lang: Lang }
@@ -52,7 +52,7 @@ const m = c.home.money;
         </div>
         <button class="btn btn-primary" type="submit">{m.check}<Icon name="arrow" /></button>
         <p class="form-status" data-chance-result role="status" aria-live="polite"></p>
-        <a class="tool-link" href="/bagrut/" target="_blank" rel="noopener"><Icon name="external" size={16} />{c.bagrutTool}</a>
+        <a class="tool-link" href={localePath(lang, '/bagrut')}><Icon name="arrow" size={16} />{c.bagrutTool}</a>
       </form>
     </div>
     <div class="summary reveal">

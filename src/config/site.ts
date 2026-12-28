@@ -47,10 +47,12 @@ export const site = {
   },
   external: {
     studentsPortal: 'https://app.ha-campus.co.il/',
-    /** The booking app the current site sends visitors to (kept as the default booking flow). */
-    booking: 'https://beautiful-campus-book-flow.base44.app/',
-    /** The CRM's own public booking form, embeddable with ?embed=1 (CORS allow-list: ha-campus.co.il). */
+    /** The CRM's own public booking calendar (appointments land in the CRM; it reminds by WhatsApp/e-mail). */
+    booking: 'https://hacampus-crm.vercel.app/booking',
+    /** The same calendar without header/footer, for the iframe on /booking (frame-ancestors: ha-campus.co.il). */
     crmBookingEmbed: 'https://hacampus-crm.vercel.app/booking?embed=1',
+    /** The third-party booking app the old site linked to – no longer used, kept for reference. */
+    bookingLegacy: 'https://beautiful-campus-book-flow.base44.app/',
     bagrutCalculator: '/bagrut/',
     internalCalculator: 'https://pan.ha-campus.co.il/',
     usaCampus: 'https://www.usacampus.com/',

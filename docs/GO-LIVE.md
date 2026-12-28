@@ -28,7 +28,7 @@ Repository → Settings → Secrets and variables → Actions → **Variables** 
 * apex `ha-campus.co.il` → A records `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153` (and AAAA `2606:50c0:8000::153` … `8003::153`), or a Cloudflare CNAME-flattened record to `<github-user>.github.io`.
 * Repository → Settings → Pages → Custom domain `www.ha-campus.co.il` → wait for the DNS check → tick **Enforce HTTPS**.
 * Keep `app.ha-campus.co.il` and `pan.ha-campus.co.il` pointing where they point today; they are untouched.
-* The old host answered `/bagrut/` – it is now served from the repo (`public/bagrut/`), nothing to do.
+* The old host answered `/bagrut/` with a server-side calculator (POST to the same URL). GitHub Pages has no server, so the calculator was rebuilt as a static page with the same rules (`src/lib/bagrut.js`); nothing to do.
 
 GitHub Pages serves `404.html` for unknown URLs; the Arabic 404 lives at `/ar/404/` and the Hebrew one offers an Arabic link.
 

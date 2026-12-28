@@ -337,6 +337,12 @@ function closeChat() { if (!chat?.hasAttribute('data-open')) return; chat.remove
 
 /* ---------- misc ---------- */
 (function misc() {
+  // CRM booking embed: size the iframe to the form (the embed posts its document height; only its origin is trusted)
+  const bf = $<HTMLIFrameElement>('[data-booking-frame]');
+  if (bf) addEventListener('message', (e) => {
+    if (e.origin !== bf.dataset.origin || !e.data || e.data.type !== 'hacampus-booking:height') return;
+    const h = Number(e.data.height); if (h > 300 && h < 6000) bf.style.height = `${Math.ceil(h) + 8}px`;
+  });
   // external-site interstitial (USA Campus): a plain link that opens in a new tab, tracked
   $$('[data-usa-link]').forEach((a) => a.addEventListener('click', () => track('usa_campus_click')));
   // button hover glow origin

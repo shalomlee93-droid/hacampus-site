@@ -10,7 +10,7 @@ import { join, relative } from 'node:path';
 const dist = new URL('../dist/', import.meta.url).pathname;
 if (!existsSync(dist)) { console.error('dist/ missing – run `npm run build` first'); process.exit(1); }
 const pages = [];
-(function walk(d) { for (const f of readdirSync(d)) { const p = join(d, f); if (statSync(p).isDirectory()) walk(p); else if (f.endsWith('.html') && !p.includes('/bagrut/')) pages.push(p); } })(dist);
+(function walk(d) { for (const f of readdirSync(d)) { const p = join(d, f); if (statSync(p).isDirectory()) walk(p); else if (f.endsWith('.html')) pages.push(p); } })(dist);
 
 let fails = 0; const warn = [];
 const fail = (p, msg) => { fails++; console.error(`✗ ${relative(dist, p)}: ${msg}`); };
