@@ -81,3 +81,28 @@ test('Arabic labels map to the canonical subject', () => {
   const r = calculate([S('الرياضيات', 5, 80), S('الإنجليزية', 5, 80), S('العربية', 5, 80), S('العبرية', 3, 80), S('التاريخ', 2, 80), S('المدنيات', 2, 80)], 'arab');
   assert.equal(r.complete, true); assert.deepEqual(r.missingMandatory, []);
 });
+
+test('24 generated cases match the old backend (recorded 29 Dec 2026)', () => {
+  // fixed-seed generator; `rec` holds average,units,reduced id,used ids as the old server returned them
+  const N=['מתמטיקה','אנגלית','הבעה עברית','עברית','ערבית','היסטוריה','אזרחות','ספרות','תנ"ך','פיזיקה','כימיה','מדעי המחשב','פסיכולוגיה'];
+  const U=[1,2,3,4,5,10]; let seed=20261229; const rnd=(n)=>{seed=(seed*1103515245+12345)%2147483648; return Math.floor(seed/65536)%n;};
+  const cases=[]; for(let c=0;c<24;c++){const sector=c%2?'arab':'jewish'; const must=sector==='arab'?[0,1,4,3,5,6]:[0,1,2,5,6]; const set=new Set(must); const extra=rnd(5); for(let i=0;i<extra;i++) set.add(rnd(13)); cases.push({sector,rows:[...set].map(i=>[i,U[rnd(i===2||i===3?5:6)],45+rnd(56)])});}
+  const rec="68.39,28,,0.1.2.3.5.6.12 ; 90.69,29,,0.1.3.4.5.6 ; 79.48,29,,0.1.2.5.6.11 ; 79.53,32,,0.1.3.4.5.6 ; 77.32,19,,0.1.2.5.6.8.10 ; 68.20,40,,0.1.3.4.5.6.11 ; 94.45,29,,0.1.2.4.5.6.8 ; 70.00,32,,0.1.3.4.5.6.8 ; 58.17,29,,0.1.2.5.6.8 ; 74.72,39,,0.1.3.4.5.6 ; 90.83,18,,0.1.2.5.6 ; 74.75,20,3,0.1.3.4.5.6.10 ; 71.63,27,,0.1.2.5.6.8 ; 75.19,37,,0.1.3.4.5.6.7.9.11 ; 88.00,31,,0.1.2.3.5.6.8 ; 68.36,28,,0.1.3.4.5.6.10 ; 88.49,35,,0.1.2.4.5.6.11 ; 76.66,29,,0.1.2.3.4.5.6.8 ; 67.38,13,,0.1.2.5.6.10.11 ; 84.00,28,3,0.1.3.4.5.6 ; 75.94,16,,0.1.2.5.6.7 ; 81.61,23,,0.1.3.4.5.6.8 ; 59.94,18,,0.1.2.5.6.9 ; 91.48,29,,0.1.3.4.5.6".split(' ; ');
+  cases.forEach((c, k) => {
+    const r = calculate(c.rows.map(([i, units, grade]) => ({ id: String(i), name: N[i], units, grade })), c.sector);
+    const used = r.subjects.filter((s) => s.status !== 'dropped').map((s) => Number(s.id)).sort((a, b) => a - b).join('.');
+    assert.equal([r.average.toFixed(2), r.totalUnits, r.reducedId ?? '', used].join(','), rec[k], `case ${k}`);
+  });
+});
+
+test('on a tie the set with more units is kept (recorded: 105.00 / 40)', () => {
+  const r = run(['מתמטיקה', 'אנגלית', 'ערבית', 'עברית', 'היסטוריה', 'אזרחות', 'מורשת דת ואסלאם', 'הבעה עברית', 'תנ"ך', 'מדעי הטכנולוגיה', 'ביוטכנולוגיה'].map((n) => S(n, 5, 80)), 'arab');
+  assert.equal(r.avg, '105.00'); assert.equal(r.units, 40);
+});
+
+test('a failing mandatory grade is never reported as complete; out-of-range grades are ignored', () => {
+  const rows = (g) => [S('מתמטיקה', 5, 80), S('אנגלית', 5, 80), S('הבעה עברית', 2, g), S('היסטוריה', 2, 80), S('אזרחות', 2, 80), S('פיזיקה', 5, 80)];
+  assert.equal(calculate(rows(55)).complete, true);
+  const bad = calculate(rows(54)); assert.equal(bad.complete, false); assert.deepEqual(bad.failedMandatory, ['הבעה עברית']);
+  assert.equal(calculate([S('מתמטיקה', 5, 150), S('אנגלית', 5, -5)]).subjects.length, 0);
+});

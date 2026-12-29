@@ -15,6 +15,8 @@
 
 export const MIN_UNITS = 20;
 export const BONUS_MIN_GRADE = 60;
+/** Passing grade; only used for the "complete" check (the old calculator had no such check). */
+export const PASS_GRADE = 55;
 export const UNIT_OPTIONS = [1, 2, 3, 4, 5, 10];
 
 /** Canonical (Hebrew) subject names the rules key on. */
@@ -93,7 +95,7 @@ export function calculate(rows, sector = 'jewish') {
   const sec = SECTORS[sector] || SECTORS.jewish;
   const subjects = rows
     .map((r) => ({ id: r.id, name: canonical(r.name), units: Number(r.units) || 0, grade: r.grade === '' || r.grade == null ? NaN : Number(r.grade) }))
-    .filter((s) => s.name && s.units > 0 && Number.isFinite(s.grade))
+    .filter((s) => s.name && s.units > 0 && s.grade >= 0 && s.grade <= 100)
     .map((s) => ({ ...s, bonus: bonusFor(s.name, s.units, s.grade), mandatory: sec.mandatory.includes(s.name), belowMin: s.grade < BONUS_MIN_GRADE && (s.units === 4 || s.units === 5) }));
 
   const mandatory = subjects.filter((s) => s.mandatory);
@@ -113,7 +115,8 @@ export function calculate(rows, sector = 'jewish') {
     for (const reduce of reducible ? [false, true] : [false]) {
       const r = score(set, reduce);
       if (r.units < MIN_UNITS && all.units >= MIN_UNITS) continue;
-      if (r.avg > best.avg + 1e-9) best = { set, reduce, ...r };
+      // on a tie the old calculator keeps the set with more units
+      if (r.avg > best.avg + 1e-9 || (Math.abs(r.avg - best.avg) <= 1e-9 && r.units > best.units)) best = { set, reduce, ...r };
     }
   };
   if (all.units >= MIN_UNITS) {
@@ -133,10 +136,13 @@ export function calculate(rows, sector = 'jewish') {
   } else consider(subjects);
 
   const used = new Set(best.set.map((s) => s.id));
+  const passedUnits = subjects.filter((s) => s.grade >= PASS_GRADE).reduce((n, s) => n + s.units, 0);
+  const failedMandatory = mandatory.filter((s) => s.grade < PASS_GRADE).map((s) => s.name);
   return {
     average: best.units ? Math.round(best.avg * 100) / 100 : 0,
     totalUnits: best.units,
-    complete: best.units >= MIN_UNITS && sec.mandatory.every((m) => subjects.some((s) => s.name === m)),
+    complete: passedUnits >= MIN_UNITS && !failedMandatory.length && sec.mandatory.every((m) => subjects.some((s) => s.name === m)),
+    failedMandatory,
     missingMandatory: sec.mandatory.filter((m) => !subjects.some((s) => s.name === m)),
     reducedId: best.reduce && reducible ? reducible.id : null,
     subjects: subjects.map((s) => ({ id: s.id, name: s.name, units: s.units, grade: s.grade, bonus: s.bonus, mandatory: s.mandatory, belowMin: s.belowMin,

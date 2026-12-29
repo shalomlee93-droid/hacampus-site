@@ -23,7 +23,7 @@ const rows = TEMPLATES[defaultSector] as [string, number][];
 const runtime = {
   lang, defaultSector,
   sectors: b.sectors, status: b.status, complete: b.complete, partial: b.partial, empty: b.empty,
-  unitsTpl: b.unitsOf(999).replace('999', '{n}'), missingTpl: b.missingList('{list}'),
+  unitsTpl: b.unitsOf(999).replace('999', '{n}'), missingTpl: b.missingList('{list}'), failedTpl: b.failedList('{list}'), invalidGrade: b.invalidGrade,
   table: b.table, remove: b.remove, subjectPlaceholder: b.subjectPlaceholder, subject: b.subject, units: b.units, grade: b.grade,
   rec: Object.fromEntries(Object.entries(b.rec).map(([k, v]) => [k, { ...v, href: localePath(lang, v.href) }])),
   shareIntro: b.shareIntro, shareLines: b.shareLines, copied: b.copied, copy: b.copy,
@@ -41,7 +41,7 @@ const crumbs = [{ name: b.title, path: '/bagrut' }];
         <div class="row" data-row>
           <div class="field subj"><input type="text" name="subject" list="bagrut-subjects" autocomplete="off" aria-label={b.subject} placeholder={b.subjectPlaceholder} /></div>
           <div class="field"><select name="units" aria-label={b.units}>{UNIT_OPTIONS.map((u) => <option value={u}>{u}</option>)}</select></div>
-          <div class="field"><input type="number" name="grade" min="0" max="100" step="1" inputmode="numeric" dir="ltr" aria-label={b.grade} placeholder="0–100" /></div>
+          <div class="field"><input type="number" name="grade" min="0" max="100" step="1" inputmode="numeric" dir="ltr" aria-label={b.grade} placeholder="0–100" /><span class="error">{b.invalidGrade}</span></div>
           <button type="button" class="rm" aria-label={b.remove} data-remove><Icon name="close" size={18} /></button>
         </div>
       </template>
@@ -62,7 +62,7 @@ const crumbs = [{ name: b.title, path: '/bagrut' }];
             <div class="row" data-row>
               <div class="field subj"><input type="text" name="subject" list="bagrut-subjects" autocomplete="off" aria-label={b.subject} placeholder={b.subjectPlaceholder} value={label(name)} /></div>
               <div class="field"><select name="units" aria-label={b.units}>{UNIT_OPTIONS.map((u) => <option value={u} selected={u === units}>{u}</option>)}</select></div>
-              <div class="field"><input type="number" name="grade" min="0" max="100" step="1" inputmode="numeric" dir="ltr" aria-label={b.grade} placeholder="0–100" /></div>
+              <div class="field"><input type="number" name="grade" min="0" max="100" step="1" inputmode="numeric" dir="ltr" aria-label={b.grade} placeholder="0–100" /><span class="error">{b.invalidGrade}</span></div>
               <button type="button" class="rm" aria-label={b.remove} data-remove><Icon name="close" size={18} /></button>
             </div>
           ))}
@@ -139,7 +139,8 @@ const crumbs = [{ name: b.title, path: '/bagrut' }];
   .rules ul { margin: 0.75rem 0 0; padding-inline-start: 1.2rem; display: grid; gap: 0.4rem; font-size: var(--fs-sm); color: var(--ink-70); }
   .result { display: grid; gap: 1rem; position: sticky; top: 90px; }
   .score { background: linear-gradient(135deg, var(--teal-deep), var(--teal)); color: #fff; padding: 1.5rem; display: grid; gap: 0.75rem; }
-  .score .eyebrow { color: var(--amber); }
+  .score .eyebrow, .rec .eyebrow { justify-self: start; }
+  .score .eyebrow { color: var(--amber); background: rgba(255, 255, 255, 0.12); }
   .big { display: flex; align-items: baseline; gap: 0.75rem; flex-wrap: wrap; }
   .big b { font-size: clamp(3rem, 6vw, 4.5rem); line-height: 1; color: var(--amber); font-weight: 800; letter-spacing: -0.02em; }
   .big span { font-weight: 600; opacity: 0.85; }
@@ -151,16 +152,17 @@ const crumbs = [{ name: b.title, path: '/bagrut' }];
   .empty { font-size: var(--fs-sm); opacity: 0.85; }
   .breakdown { padding: 0.5rem 0.25rem; overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
-  th, td { padding: 0.55rem 0.6rem; text-align: start; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  /* body rows are created by bagrut.ts and carry no Astro scope attribute, hence :global() */
+  th, tbody :global(td) { padding: 0.55rem 0.6rem; text-align: start; border-bottom: 1px solid var(--line); white-space: nowrap; }
   th { font-size: var(--fs-xs); color: var(--ink-50); font-weight: 700; }
-  tr:last-child td { border-bottom: 0; }
-  td.n { font-variant-numeric: tabular-nums; }
-  tr[data-status='dropped'] td { color: var(--ink-50); }
-  tr[data-status='dropped'] td:first-child { text-decoration: line-through; }
-  td .st { display: inline-block; padding: 0.15rem 0.55rem; border-radius: var(--r-pill); font-size: var(--fs-xs); font-weight: 700; background: var(--teal-mist); color: var(--teal-deep); }
-  tr[data-status='dropped'] .st { background: var(--paper); color: var(--ink-50); }
-  tr[data-status='reduced'] .st { background: var(--amber-mist); color: #7a4a00; }
-  td .warn { display: block; font-size: var(--fs-xs); color: var(--orange-deep); white-space: normal; }
+  tbody :global(tr:last-child td) { border-bottom: 0; }
+  tbody :global(td.n) { font-variant-numeric: tabular-nums; }
+  tbody :global(tr[data-status='dropped'] td) { color: var(--ink-50); }
+  tbody :global(tr[data-status='dropped'] td:first-child) { text-decoration: line-through; }
+  tbody :global(.st) { display: inline-block; padding: 0.15rem 0.55rem; border-radius: var(--r-pill); font-size: var(--fs-xs); font-weight: 700; background: var(--teal-mist); color: var(--teal-deep); white-space: normal; }
+  tbody :global(tr[data-status='dropped'] .st) { background: var(--paper); color: var(--ink-50); }
+  tbody :global(tr[data-status='reduced'] .st) { background: var(--amber-mist); color: #7a4a00; }
+  tbody :global(.warn) { display: block; font-size: var(--fs-xs); color: var(--orange-deep); white-space: normal; }
   .rec { padding: 1.5rem; display: grid; gap: 0.75rem; background: linear-gradient(135deg, #fff, var(--teal-mist)); }
   .rec h2 { font-size: var(--fs-h3); }
   .rec p { color: var(--ink-70); font-size: var(--fs-sm); }
@@ -171,5 +173,7 @@ const crumbs = [{ name: b.title, path: '/bagrut' }];
     .head { display: none; }
     .row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 40px; }
     .row .subj { grid-column: 1 / -1; }
+    th, tbody :global(td) { padding-inline: 0.3rem; }
+    tbody :global(td:first-child) { white-space: normal; }
   }
 </style>

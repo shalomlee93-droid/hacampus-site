@@ -10,7 +10,7 @@ type RecKey = 'full' | 'partial' | 'degree';
 interface Runtime {
   lang: 'he' | 'ar'; defaultSector: Sector; sectors: Record<Sector, string>;
   status: { in: string; dropped: string; reduced: string; belowMin: string }; complete: string; partial: string; empty: string;
-  unitsTpl: string; missingTpl: string; table: Record<string, string>; remove: string;
+  unitsTpl: string; missingTpl: string; failedTpl: string; invalidGrade: string; table: Record<string, string>; remove: string;
   rec: Record<RecKey, { title: string; text: string; cta: string; href: string; program: string }>;
   shareIntro: string; shareLines: { average: string; units: string; sector: string; subjects: string; recommendation: string; page: string };
   copied: string; copy: string; labels: Record<string, string>;
@@ -78,8 +78,15 @@ function init(root: HTMLElement) {
     unitsEl.textContent = t.unitsTpl.replace('{n}', String(r.totalUnits));
     emptyEl.hidden = any;
     compChip.hidden = !any; compChip.setAttribute('data-state', r.complete ? 'full' : 'partial'); compEl.textContent = r.complete ? t.complete : t.partial;
-    const missing = r.missingMandatory.map(label).join(', ');
-    missingEl.hidden = !any || !missing; missingEl.textContent = missing ? t.missingTpl.replace('{list}', missing) : '';
+    const notes: string[] = [];
+    if (r.missingMandatory.length) notes.push(t.missingTpl.replace('{list}', r.missingMandatory.map(label).join(', ')));
+    if (r.failedMandatory.length) notes.push(t.failedTpl.replace('{list}', r.failedMandatory.map(label).join(', ')));
+    missingEl.hidden = !any || !notes.length; missingEl.textContent = notes.join(' · ');
+    // out-of-range grades are left out of the average, so say so on the field itself
+    rowsEl.querySelectorAll<HTMLInputElement>('[name=grade]').forEach((g) => {
+      const bad = !g.validity.valid && (g.validity.badInput || g.validity.rangeOverflow || g.validity.rangeUnderflow);
+      g.setAttribute('aria-invalid', String(bad)); g.title = bad ? t.invalidGrade : '';
+    });
     breakdown.hidden = !any;
     tableEl.innerHTML = r.subjects.map((s) => {
       const units = s.status === 'reduced' ? `2 <small>(${s.units})</small>` : String(s.units);

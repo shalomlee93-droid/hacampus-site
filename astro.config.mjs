@@ -23,7 +23,6 @@ export default defineConfig({
   ],
   prefetch: { prefetchAll: true, defaultStrategy: 'viewport' },
   vite: {
-    build: { chunkSizeWarningLimit: 700 },
-    build: { cssTarget: ['chrome107', 'edge107', 'firefox104', 'safari15'] },
+    build: { chunkSizeWarningLimit: 700, cssTarget: ['chrome107', 'edge107', 'firefox104', 'safari15'] },
   },
 });

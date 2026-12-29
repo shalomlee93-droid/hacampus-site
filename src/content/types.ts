@@ -97,7 +97,7 @@ export interface Copy {
     subject: string; subjectPlaceholder: string; units: string; grade: string; remove: string; add: string; reset: string;
     degree: string; degreeHint: string;
     resultTitle: string; average: string; unitsLabel: string; unitsOf: (n: number) => string; empty: string;
-    complete: string; partial: string; missing: string; missingList: (list: string) => string;
+    complete: string; partial: string; missing: string; missingList: (list: string) => string; failedList: (list: string) => string; invalidGrade: string;
     table: { subject: string; units: string; grade: string; bonus: string; status: string };
     status: { in: string; dropped: string; reduced: string; belowMin: string };
     recTitle: string; rec: { full: { title: string; text: string; cta: string; href: string; program: string }; partial: { title: string; text: string; cta: string; href: string; program: string }; degree: { title: string; text: string; cta: string; href: string; program: string } };
