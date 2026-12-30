@@ -10,6 +10,7 @@ import StickyBar from '@/components/StickyBar.astro';
 import QuizModal from '@/components/QuizModal.astro';
 import ChatWidget from '@/components/ChatWidget.astro';
 import CookieBanner from '@/components/CookieBanner.astro';
+import transitions from '@/scripts/vt.js?raw';
 import ogImage from '@/assets/photo/library-student.webp';
 
 interface Props {
@@ -70,6 +71,7 @@ const og = new URL(ogImage.src, site.url).toString();
     <meta name="twitter:image" content={og} />
     <meta name="format-detection" content="telephone=yes" />
     <script is:inline>document.documentElement.classList.replace('no-js','js');if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('reduced');</script>
+    <script is:inline set:html={transitions} />
     {ld.map((o) => <script type="application/ld+json" set:html={JSON.stringify(o)} />)}
   </head>
   <body class={bodyClass} data-lang={lang} data-api={site.api.base} data-wa={site.phone.digits} data-ga={site.analytics.ga4} data-pixel={site.analytics.metaPixel}>

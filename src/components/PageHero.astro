@@ -1,10 +1,10 @@
 ---
 import Breadcrumbs from '@/components/Breadcrumbs.astro';
 import type { Lang } from '@/config/site';
-interface Props { lang: Lang; eyebrow?: string; title: string; lede?: string; crumbs?: { name: string; path: string }[]; dark?: boolean }
-const { lang, eyebrow, title, lede, crumbs, dark = true } = Astro.props;
+interface Props { lang: Lang; eyebrow?: string; title: string; lede?: string; crumbs?: { name: string; path: string }[]; dark?: boolean; /** a program card can open into this hero (page transition) */ morph?: boolean }
+const { lang, eyebrow, title, lede, crumbs, dark = true, morph = false } = Astro.props;
 ---
-<section class={`ph ${dark ? 'section-dark grain' : 'section-white'}`}>
+<section class={`ph ${dark ? 'section-dark grain' : 'section-white'}`} data-vt-hero={morph ? '' : undefined}>
   <div class="orb" style="width:420px;height:420px;background:var(--teal);inset-inline-end:-120px;top:-160px;opacity:.4"></div>
   <div class="wrap">
     {crumbs && <Breadcrumbs lang={lang} items={crumbs} />}

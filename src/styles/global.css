@@ -93,6 +93,9 @@ html.lenis, html.lenis body { height: auto; }
 body { margin: 0; min-height: 100dvh; overflow-x: clip; font-size: var(--fs-md); }
 body.menu-open { overflow: hidden; }
 img, picture, video, canvas, svg { display: block; max-width: 100%; }
+svg { flex-shrink: 0; }
+[dir='rtl'] svg[data-dir] { transform: scaleX(-1); }
+dd { margin: 0; }
 img { height: auto; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; background: none; border: 0; padding: 0; }
@@ -121,10 +124,10 @@ html[lang='ar'] h1, html[lang='ar'] h2, html[lang='ar'] h3 { letter-spacing: 0; 
 /* ---------- layout helpers ---------- */
 .wrap { width: min(100% - 2 * var(--gutter), var(--max)); margin-inline: auto; }
 .wrap-narrow { width: min(100% - 2 * var(--gutter), var(--max-narrow)); margin-inline: auto; }
-.section { padding-block: var(--section); position: relative; }
+.section { padding-block: var(--section); position: relative; overflow-x: clip; }
 .section-tight { padding-block: calc(var(--section) * 0.6); }
 .section-dark { background: var(--teal-ink); color: #fff; }
-.section-dark a { color: var(--amber); }
+.section-dark a:not(.btn) { color: var(--amber); }
 .section-teal { background: linear-gradient(135deg, var(--teal-deep), var(--teal)); color: #fff; }
 .section-white { background: var(--white); }
 .section-head { max-width: 720px; margin-bottom: clamp(2rem, 5vw, 3.5rem); }
@@ -234,7 +237,7 @@ html[lang='ar'] h1, html[lang='ar'] h2, html[lang='ar'] h3 { letter-spacing: 0; 
 .form-status[data-state='success'] { display: block; background: #e8f7ee; color: var(--success); }
 .form-status[data-state='error'] { display: block; background: #fdecec; color: var(--danger); }
 .form-status[data-state='fallback'] { display: block; background: var(--amber-mist); color: #7a4a00; }
-.honey { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.honey { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); opacity: 0; }
 
 /* ---------- reveal (motion layer adds .in) ---------- */
 .reveal { opacity: 0; transform: translateY(22px); }

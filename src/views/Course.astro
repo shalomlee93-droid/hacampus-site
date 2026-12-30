@@ -19,7 +19,7 @@ const seo = { title: `${p.title} | ${c.nav.programs} – ${c.lang === 'he' ? 'ה
 const path = `/courses/${p.slug}`;
 ---
 <Base lang={lang} seo={seo} path={path} theme="dark" jsonLd={[breadcrumbs(lang, [{ name: c.nav.programs, path: '/courses' }, { name: p.title, path }]), course(lang, p), faqPage(p.faq)]}>
-  <PageHero lang={lang} eyebrow={p.badge} title={p.title} lede={p.summary} crumbs={[{ name: c.nav.programs, path: '/courses' }, { name: p.title, path }]}>
+  <PageHero lang={lang} eyebrow={p.badge} title={p.title} lede={p.summary} crumbs={[{ name: c.nav.programs, path: '/courses' }, { name: p.title, path }]} morph>
     <dl class="facts">
       {p.facts.map((f) => <div class="glass-dark"><dt>{f.label}</dt><dd>{f.value}</dd></div>)}
     </dl>
@@ -59,7 +59,7 @@ const path = `/courses/${p.slug}`;
   </section>
   <section class="section section-white">
     <div class="wrap">
-      <h2 class="reveal" style="margin-bottom:1.5rem">{L.related}</h2>
+      <div class="cluster reveal" style="margin-bottom:1.5rem;justify-content:space-between"><h2>{L.related}</h2><a class="btn btn-ghost btn-sm" href={`${localePath(lang, '/compare')}?p=${p.slug}`}>{c.compare.withOther}</a></div>
       <div class="grid grid-3">{related.map((r) => <ProgramCard lang={lang} p={r} />)}</div>
     </div>
   </section>
@@ -80,5 +80,5 @@ const path = `/courses/${p.slug}`;
   .pwrap :global(.wrap) { width: 100%; }
   .side { position: sticky; top: 92px; }
   .apply { padding: clamp(1.25rem, 3vw, 1.75rem); border-top: 4px solid var(--orange); }
-  @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } .side { position: static; } }
+  @media (max-width: 960px) { .layout { grid-template-columns: minmax(0, 1fr); } .side { position: static; } }
 </style>

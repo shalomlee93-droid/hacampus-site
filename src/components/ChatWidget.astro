@@ -25,7 +25,7 @@ const kb = [...c.faq, ...c.programs.flatMap((p) => p.faq)];
   <form class="chat-form" data-chat-form>
     <label class="visually-hidden" for="chat-input">{c.chat.placeholder}</label>
     <input id="chat-input" type="text" name="q" placeholder={c.chat.placeholder} autocomplete="off" maxlength="500" />
-    <button type="submit" aria-label={c.chat.send}><Icon name="send" class="flip" /></button>
+    <button type="submit" aria-label={c.chat.send}><Icon name="send" /></button>
   </form>
   <div class="chat-foot">
     <span>{c.chat.disclaimer}</span>
@@ -33,5 +33,5 @@ const kb = [...c.faq, ...c.programs.flatMap((p) => p.faq)];
   </div>
 </section>
 <style>
-  [dir='rtl'] .flip { transform: scaleX(-1); }
+
 </style>

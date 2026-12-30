@@ -12,7 +12,7 @@
     "build": "node scripts/export-knowledge.mjs && astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "test": "node tests/run.mjs && node --test tests/bagrut.test.mjs api/test/lead.test.mjs",
+    "test": "node tests/run.mjs && node --test tests/bagrut.test.mjs tests/plan.test.mjs api/test/lead.test.mjs",
     "knowledge": "node scripts/export-knowledge.mjs",
     "icons": "node scripts/make-icons.mjs ."
   },

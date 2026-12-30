@@ -8,7 +8,7 @@ const { lang, p } = Astro.props;
 const c = getCopy(lang);
 const icon = { 'ba-multidisciplinary': 'cap', 'ba-teaching': 'briefcase', 'teaching-conversion': 'rocket', 'bed-education': 'book', 'security-forces': 'shield', 'certificate-advanced': 'layers' }[p.slug] ?? 'cap';
 ---
-<article class={`card card-hover pc tone-${p.color} reveal`} data-tilt>
+<article class={`card card-hover pc tone-${p.color} reveal`} data-tilt data-vt-card={p.slug}>
   <header>
     <span class={`icon-badge ${p.color === 'teal' ? '' : p.color}`}><Icon name={icon} /></span>
     <span class={`chip ${p.color === 'orange' ? 'chip-orange' : p.color === 'amber' ? 'chip-amber' : ''}`}>{p.badge}</span>
@@ -35,5 +35,5 @@ const icon = { 'ba-multidisciplinary': 'cap', 'ba-teaching': 'briefcase', 'teach
   .meta dt { display: inline-flex; align-items: center; gap: 0.35rem; color: var(--ink-50); } .meta dt svg { color: var(--teal); }
   .meta dd { font-weight: 700; text-align: end; }
   .pc footer { position: relative; z-index: 1; margin-top: 0.4rem; }
-  [dir='rtl'] .pc .btn svg { transform: scaleX(-1); }
+
 </style>

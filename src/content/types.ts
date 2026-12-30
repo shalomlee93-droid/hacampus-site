@@ -106,4 +106,25 @@ export interface Copy {
     rulesTitle: string; rules: string[]; disclaimer: string;
     consultTitle: string; consultText: string;
   };
+  plan: {
+    eyebrow: string; title: string; lede: string; open: string; openFromCalc: string;
+    form: {
+      title: string; sub: string; oneMore: string; name: string; nameHint: string; required: string; submit: string; privacy: string;
+      goal: string; goals: { ba: string; teaching: string; certificate: string };
+      degree: string; bagrut: string; bagrutOpts: { full: string; partial: string }; service: string; age: string; yes: string; no: string;
+    };
+    sheetTitle: string; sheetTitleFor: string; date: string; mainLabel: string; whyTitle: string;
+    /** keyed by program slug and by the reason keys of src/lib/plan.js */
+    why: Record<string, string>;
+    average: string; averageNote: string; averageMismatch: string; noAverage: string; noAverageCta: string;
+    nextTitle: string; next: { title: string; text: string }[];
+    altLabel: string; compareBoth: string; disclaimer: string;
+    print: string; share: string; shareIntro: string; edit: string; clear: string;
+    send: { title: string; text: string; attached: string };
+    lines: { program: string; duration: string; average: string; answers: string; page: string };
+  };
+  compare: {
+    eyebrow: string; title: string; lede: string; open: string; withOther: string; pick: string; pickHint: string; limit: string;
+    common: string; commonItems: string[]; gives: string; yourPlan: string; copy: string; copied: string; consultTitle: string; consultText: string;
+  };
 }

@@ -1,5 +1,5 @@
 ---
-import { site, type Lang } from '@/config/site';
+import { site, localePath, type Lang } from '@/config/site';
 import { getCopy } from '@/content';
 import Icon from './Icon.astro';
 interface Props { lang: Lang }
@@ -24,7 +24,7 @@ const steps = [
       <section class="quiz-step" data-step={i + 1} data-active={i === 0 ? '' : undefined}>
         <h3>{s.q}</h3>
         <div class="choice-grid">
-          {s.opts.map((o) => <button type="button" class="choice" data-quiz-pick={s.key} data-value={o}>{o}</button>)}
+          {s.opts.map((o, n) => <button type="button" class="choice" data-quiz-pick={s.key} data-value={o} data-index={n}>{o}</button>)}
         </div>
       </section>
     ))}
@@ -43,6 +43,7 @@ const steps = [
         <button class="btn btn-primary btn-lg btn-block" type="submit"><span data-label>{c.form.submit}</span><Icon name="arrow" /></button>
         <p class="form-status" role="status" aria-live="polite"></p>
         <a class="btn btn-whatsapp btn-block" href="#" data-wa-fallback hidden target="_blank" rel="noopener"><Icon name="whatsapp" />{c.form.fallbackBtn}</a>
+        <a class="btn btn-ghost btn-block" href={localePath(lang, '/my-plan')} data-quiz-plan hidden>{c.plan.open}</a>
         <p class="muted" style="font-size:var(--fs-xs);text-align:center">{c.home.consult.secure}</p>
       </form>
     </section>
@@ -51,6 +52,7 @@ const steps = [
         <div class="icon-badge" style="margin-inline:auto;background:linear-gradient(145deg,#15803d,#166534)"><Icon name="check" /></div>
         <h3>{c.quiz.successTitle}</h3>
         <p class="muted">{c.quiz.successText}</p>
+        <a class="btn btn-primary" href={localePath(lang, '/my-plan')}>{c.plan.open}</a>
       </div>
     </section>
     <button type="button" class="btn btn-ghost btn-sm" data-quiz-back hidden style="margin-top:1rem"><Icon name="arrow" style="transform:none" />{c.cta.back}</button>
@@ -58,5 +60,5 @@ const steps = [
 </div>
 <style>
   .lead-form { display: grid; gap: 0.8rem; }
-  [dir='rtl'] .lead-form .btn svg { transform: scaleX(-1); }
+
 </style>

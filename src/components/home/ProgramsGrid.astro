@@ -16,7 +16,6 @@ const list = limit ? c.programs.slice(0, limit) : c.programs;
       <p class="lede" style="margin-inline:auto">{c.home.programs.text}</p>
     </div>
     <div class="grid grid-3">{list.map((p) => <ProgramCard lang={lang} p={p} />)}</div>
-    {showAll && <p class="text-center" style="margin-top:2rem"><a class="btn btn-ghost" href={localePath(lang, '/courses')}>{c.cta.allPrograms}<Icon name="arrow" /></a></p>}
+    {showAll && <div class="cluster" style="margin-top:2rem;justify-content:center"><a class="btn btn-teal" href={localePath(lang, '/my-plan')}>{c.plan.title}<Icon name="arrow" /></a><a class="btn btn-ghost" href={localePath(lang, '/compare')}>{c.compare.open}</a><a class="btn btn-ghost" href={localePath(lang, '/courses')}>{c.cta.allPrograms}</a></div>}
   </div>
 </section>
-<style>[dir='rtl'] .btn svg { transform: scaleX(-1); }</style>

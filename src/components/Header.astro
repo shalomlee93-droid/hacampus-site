@@ -50,7 +50,7 @@ const isCurrent = (p?: string) => p && (currentPath === p || (p !== '/' && curre
       {items.map((it) => (
         <a href={it.href} aria-current={isCurrent(it.path) ? 'page' : undefined} target={it.external ? '_blank' : undefined} rel={it.external ? 'noopener' : undefined}>
           <span>{it.label}{it.badge && <span class="badge" style="margin-inline-start:.4rem;font-size:.65rem;background:var(--orange);color:#fff;border-radius:999px;padding:.1rem .4rem">{it.badge}</span>}</span>
-          <Icon name={it.external ? 'external' : 'arrow'} size={18} class="flip" />
+          <Icon name={it.external ? 'external' : 'arrow'} size={18} />
         </a>
       ))}
       <a href={L('/booking')}><span>{c.nav.booking}</span><Icon name="calendar" size={18} /></a>
@@ -63,5 +63,5 @@ const isCurrent = (p?: string) => p && (currentPath === p || (p !== '/' && curre
   </div>
 </div>
 <style>
-  [dir='rtl'] .flip { transform: scaleX(-1); }
+
 </style>

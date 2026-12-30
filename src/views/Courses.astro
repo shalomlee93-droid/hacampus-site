@@ -35,6 +35,7 @@ const pp = c.programsPage;
           </tbody>
         </table>
       </div>
+      <div class="cluster" style="margin-top:1.5rem"><a class="btn btn-teal" href={localePath(lang, '/compare')}><Icon name="layers" />{c.compare.open}</a><a class="btn btn-ghost" href={localePath(lang, '/my-plan')}>{c.plan.title}</a></div>
     </div>
   </section>
   <section class="section">
@@ -54,5 +55,5 @@ const pp = c.programsPage;
   .compare th[scope='row'] { font-weight: 700; min-width: 180px; }
   .compare td { min-width: 180px; font-size: var(--fs-sm); color: var(--ink-70); }
   .teaser { display: flex; justify-content: space-between; align-items: center; gap: 2rem; flex-wrap: wrap; padding: clamp(1.5rem, 4vw, 3rem); background: linear-gradient(135deg, var(--amber-mist), #fff); }
-  [dir='rtl'] .teaser .btn svg { transform: scaleX(-1); }
+
 </style>

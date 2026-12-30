@@ -1,7 +1,7 @@
 ---
 /** Inline icons: one small set, stroke-based, inherits currentColor. */
-interface Props { name: string; size?: number; class?: string; title?: string }
-const { name, size = 24, class: cls, title } = Astro.props;
+interface Props { name: string; size?: number; class?: string; title?: string; [attr: string]: unknown }
+const { name, size = 24, class: cls, title, ...rest } = Astro.props; // rest carries the caller's style scope, so its `.x svg` rules apply
 const paths: Record<string, string> = {
   arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   check: '<path d="M20 6 9 17l-5-5"/>',
@@ -40,4 +40,4 @@ const paths: Record<string, string> = {
 };
 const d = paths[name] ?? paths.spark;
 ---
-<svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class={cls} aria-hidden={title ? undefined : 'true'} role={title ? 'img' : undefined} set:html={(title ? `<title>${title}</title>` : '') + d} />
+<svg {...rest} xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class={cls} data-dir={name === 'arrow' || name === 'send' ? '' : undefined} aria-hidden={title ? undefined : 'true'} role={title ? 'img' : undefined} set:html={(title ? `<title>${title}</title>` : '') + d} />

@@ -127,3 +127,16 @@ html[data-theme='dark'] .header:not(.scrolled) .lang-switch { border-color: rgba
 .cookie[data-open] { display: grid; }
 .cookie .row { display: flex; gap: 0.5rem; justify-content: flex-end; }
 @media (max-width: 760px) { .cookie { bottom: 84px; } }
+
+/* ---- page transitions (native cross-document View Transitions; browsers without them just navigate) ----
+   src/scripts/vt.js (inlined in <head>) pairs the clicked program card with the hero of the page it opens. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  .header { view-transition-name: site-header; }
+  [data-vt-hero] { view-transition-name: program; }
+}
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 240ms; }
+::view-transition-group(site-header) { z-index: 10; }
+::view-transition-group(program) { animation-duration: 520ms; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+::view-transition-image-pair(program) { overflow: clip; border-radius: 24px; }
+::view-transition-old(program), ::view-transition-new(program) { width: 100%; height: 100%; object-fit: cover; object-position: top; animation-duration: 320ms; }

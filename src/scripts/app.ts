@@ -89,7 +89,7 @@ function attributionPayload() {
 
 /* ---------- quiz modal ---------- */
 const quiz = $('#quiz-modal');
-let quizStep = 1; const quizData: Record<string, string> = {}; let quizSource = 'General';
+let quizStep = 1; const quizData: Record<string, string> = {}; const quizIndex: Record<string, number> = {}; let quizSource = 'General';
 function setQuizStep(n: number) {
   quizStep = n;
   $$('.quiz-step', quiz!).forEach((s) => s.toggleAttribute('data-active', s.getAttribute('data-step') === String(n)));
@@ -112,7 +112,7 @@ function closeQuiz() { if (!quiz?.hasAttribute('data-open')) return; quiz.remove
   $$('[data-open-quiz]').forEach((b) => b.addEventListener('click', (e) => { e.preventDefault(); openQuiz((b as HTMLElement).dataset.source || 'General'); }));
   $$('[data-close-quiz]', quiz).forEach((b) => b.addEventListener('click', closeQuiz));
   $$('[data-quiz-pick]', quiz).forEach((b) => b.addEventListener('click', () => {
-    const el = b as HTMLElement; quizData[el.dataset.quizPick!] = el.dataset.value!;
+    const el = b as HTMLElement; quizData[el.dataset.quizPick!] = el.dataset.value!; quizIndex[el.dataset.quizPick!] = Number(el.dataset.index);
     const payload = $('[data-quiz-payload]', quiz) as HTMLInputElement | null; if (payload) payload.value = JSON.stringify({ ...quizData, source: quizSource });
     const prog = $('[data-quiz-program]', quiz) as HTMLInputElement | null;
     if (prog && el.dataset.quizPick === 'track') prog.value = /B\.A/.test(el.dataset.value!) ? 'תואר ראשון רב־תחומי' : /הוראה|تدريس/.test(el.dataset.value!) ? 'מסלולי הסבה נוספים' : 'לימודי תעודה';
@@ -122,13 +122,21 @@ function closeQuiz() { if (!quiz?.hasAttribute('data-open')) return; quiz.remove
   if (location.hash === '#eligibility') setTimeout(() => openQuiz('Deep link'), 300);
 })();
 
+/** Hand the quiz answers to the personal plan page (stays in this browser; read by plan.ts through cleanAnswers). */
+function saveQuizPlan(name: string) {
+  try {
+    const old = JSON.parse(localStorage.getItem('hc_plan') || 'null') || {};
+    localStorage.setItem('hc_plan', JSON.stringify({ ...old, name, goal: ['ba', 'teaching', 'certificate'][quizIndex.track], bagrut: quizIndex.bagrut === 0 ? 'full' : 'partial', age: quizIndex.age }));
+  } catch { /* private mode: the plan page asks again */ }
+}
+
 /* ---------- lead forms ---------- */
 function setStatus(form: HTMLFormElement, state: 'success' | 'error' | 'fallback' | '', text = '') {
   const s = $('.form-status', form); if (!s) return; s.textContent = text; if (state) s.setAttribute('data-state', state); else s.removeAttribute('data-state');
 }
 const MSG = {
-  he: { success: 'הפרטים התקבלו בהצלחה! יועץ לימודים יצור איתך קשר בהקדם.', error: 'אירעה שגיאה בשליחת הטופס. אנא נסו שוב או כתבו לנו בוואטסאפ.', fallback: 'הטופס לא זמין כרגע – שלחו לנו את הפרטים בוואטסאפ בלחיצה אחת.', wa: 'שלום, השארתי פרטים באתר הקמפוס', name: 'שם', phone: 'טלפון', email: 'מייל', program: 'מסלול', page: 'עמוד' },
-  ar: { success: 'تم استلام التفاصيل بنجاح! سيتصل بكم مستشار دراسي قريباً.', error: 'حدث خطأ أثناء إرسال النموذج. يرجى المحاولة مجدداً أو مراسلتنا عبر واتساب.', fallback: 'النموذج غير متاح حالياً – أرسلوا لنا التفاصيل عبر واتساب بضغطة واحدة.', wa: 'مرحباً، تركت تفاصيلي في موقع الكامبوس', name: 'الاسم', phone: 'الهاتف', email: 'البريد', program: 'المسار', page: 'الصفحة' },
+  he: { success: 'הפרטים התקבלו בהצלחה! יועץ לימודים יצור איתך קשר בהקדם.', error: 'אירעה שגיאה בשליחת הטופס. אנא נסו שוב או כתבו לנו בוואטסאפ.', fallback: 'הטופס לא זמין כרגע – שלחו לנו את הפרטים בוואטסאפ בלחיצה אחת.', wa: 'שלום, השארתי פרטים באתר הקמפוס', name: 'שם', phone: 'טלפון', email: 'מייל', program: 'מסלול', message: 'הודעה', page: 'עמוד' },
+  ar: { success: 'تم استلام التفاصيل بنجاح! سيتصل بكم مستشار دراسي قريباً.', error: 'حدث خطأ أثناء إرسال النموذج. يرجى المحاولة مجدداً أو مراسلتنا عبر واتساب.', fallback: 'النموذج غير متاح حالياً – أرسلوا لنا التفاصيل عبر واتساب بضغطة واحدة.', wa: 'مرحباً، تركت تفاصيلي في موقع الكامبوس', name: 'الاسم', phone: 'الهاتف', email: 'البريد', program: 'المسار', message: 'الرسالة', page: 'الصفحة' },
 }[LANG];
 function validate(form: HTMLFormElement) {
   let ok = true;
@@ -146,13 +154,16 @@ function validate(form: HTMLFormElement) {
 function waFallbackUrl(form: HTMLFormElement, data: Record<string, string>) {
   const lines = [MSG.wa, `${MSG.name}: ${data.full_name}`, `${MSG.phone}: ${data.phone}`];
   if (data.email) lines.push(`${MSG.email}: ${data.email}`);
-  if (data.program) lines.push(`${MSG.program}: ${data.program}`);
+  const program = data.program || form.dataset.program;
+  if (program) lines.push(`${MSG.program}: ${program}`);
+  if (data.message) lines.push(`${MSG.message}: ${data.message}`);
   lines.push(`${MSG.page}: ${location.href}`);
   return `https://wa.me/${WA}?text=${encodeURIComponent(lines.join('\n'))}`;
 }
 function showFallback(form: HTMLFormElement, data: Record<string, string>) {
   setStatus(form, 'fallback', MSG.fallback);
   const a = $<HTMLAnchorElement>('[data-wa-fallback]', form); if (a) { a.href = waFallbackUrl(form, data); a.hidden = false; a.focus(); }
+  const plan = $('[data-quiz-plan]', form); if (plan) plan.hidden = false;
 }
 (function initForms() {
   $$<HTMLFormElement>('[data-lead-form]').forEach((form) => {
@@ -165,6 +176,7 @@ function showFallback(form: HTMLFormElement, data: Record<string, string>) {
       const fd = new FormData(form); const data: Record<string, string> = {};
       fd.forEach((v, k) => { data[k] = String(v); });
       if (data.website) { setStatus(form, 'success', MSG.success); return; } // honeypot: pretend
+      if (form.closest('#quiz-modal')) saveQuizPlan(data.full_name.trim());
       const btn = $<HTMLButtonElement>('button[type=submit]', form)!; btn.setAttribute('aria-busy', 'true');
       const payload = {
         full_name: data.full_name.trim(), phone: data.phone.trim(), email: (data.email || '').trim() || undefined,
@@ -348,5 +360,5 @@ function closeChat() { if (!chat?.hasAttribute('data-open')) return; chat.remove
   // button hover glow origin
   $$('.btn').forEach((b) => b.addEventListener('pointermove', (e) => { const r = b.getBoundingClientRect(); (b as HTMLElement).style.setProperty('--mx', `${((e.clientX - r.left) / r.width) * 100}%`); (b as HTMLElement).style.setProperty('--my', `${((e.clientY - r.top) / r.height) * 100}%`); }));
   // exit intent once per session (desktop only)
-  if (matchMedia('(pointer: fine)').matches && quiz) document.addEventListener('mouseleave', (e) => { if (e.clientY < 0 && !sessionStorage.getItem('hc_exit') && !quiz.hasAttribute('data-open') && !chat?.hasAttribute('data-open')) { sessionStorage.setItem('hc_exit', '1'); openQuiz('Exit Intent'); } });
+  if (matchMedia('(pointer: fine)').matches && quiz && !body.classList.contains('plan-page')) document.addEventListener('mouseleave', (e) => { if (e.clientY < 0 && !sessionStorage.getItem('hc_exit') && !quiz.hasAttribute('data-open') && !chat?.hasAttribute('data-open')) { sessionStorage.setItem('hc_exit', '1'); openQuiz('Exit Intent'); } });
 })();

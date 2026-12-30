@@ -102,6 +102,7 @@ const crumbs = [{ name: b.title, path: '/bagrut' }];
           <div class="cluster">
             <a class="btn btn-primary" data-rec-cta href="#"><span data-rec-cta-text>{b.rec.full.cta}</span><Icon name="arrow" /></a>
             <a class="btn btn-ghost" href={localePath(lang, '/booking')}><Icon name="calendar" />{c.cta.consult}</a>
+            <a class="btn btn-teal" href={localePath(lang, '/my-plan')}>{c.plan.openFromCalc}</a>
           </div>
           <div class="share">
             <a class="btn btn-whatsapp btn-block" data-share href="#" target="_blank" rel="noopener"><Icon name="whatsapp" />{b.share}</a>

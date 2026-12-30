@@ -24,8 +24,8 @@ if (fine) {
   }));
 }
 
-// Headline split (words) on the hero / page title
-document.querySelectorAll<HTMLElement>('[data-split]').forEach((h) => {
+// Headline split (words) on the hero / page title. Skipped when a page transition already brought the page in.
+if (!document.documentElement.dataset.vt) document.querySelectorAll<HTMLElement>('[data-split]').forEach((h) => {
   if (h.dataset.splitDone) return; h.dataset.splitDone = '1';
   const walk = (node: Node) => {
     if (node.nodeType === Node.TEXT_NODE && node.textContent?.trim()) {
